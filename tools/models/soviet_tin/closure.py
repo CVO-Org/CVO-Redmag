@@ -81,11 +81,39 @@ def flap(mesh, detail, segs, nx, amp, inset=0.0):
     rim = pts[1:] + column(1)[::-1][1:]
     for i, (a, b) in enumerate(zip(rim, rim[1:])):          # bare cut edge
         if min(a[0], b[0]) < HINGE_X - .06 * MM:
-            u = .1 + .05 * (i % 2)
-            uv = [g.uv_rim(*q, 0) for q in ((u, 13 * MM), (u + .02, 13 * MM), (u + .02, 14.5 * MM), (u, 14.5 * MM))]
-            quad = [(*a, z(*a, True)), (*b, z(*b, True)), (*b, z(*b)), (*a, z(*a))]
+            u = .01 * (i % 14)
+            uv = [g.uv_bare(*q) for q in ((u % .03, u), (u % .03 + .01, u), (u % .03 + .01, u + .001), (u % .03, u + .001))]
+            top = 0 if inset or detail > 1 else .5 * MM     # meets the bare band below
+            quad = [(*a, z(*a, True)), (*b, z(*b, True)), (*b, z(*b) + top), (*a, z(*a) + top)]
             for tri in ((0, 1, 2), (0, 2, 3)):
                 mesh.add([quad[k] for k in tri], [uv[k] for k in tri], BODY, "lip", sel=("camo", "flap"))
+    if inset or detail > 1:
+        return
+    def lift(q):
+        return (*q, z(*q) + .5 * MM)
+
+    # A thin band where the opener took the paint off. Its inner points lie on the lid's own triangles.
+    inner = []
+    for i, a in enumerate(rim):
+        j = i + 1 if i + 1 <= n // 2 else n - i - 1     # column; the free end comes after both long sides
+        if i >= n - 1:
+            to = [column(2)[steps - (i - n + 2)]]
+        elif j == 1:
+            to = [column(2)[0 if i == 0 else -1], column(1)[1 if i == 0 else -2]]
+        else:
+            to = [column(j)[1 if i + 1 <= n // 2 else -2]]
+        a = lift(a)
+        way = [sum(lift(q)[k] - a[k] for q in to) for k in range(3)]
+        w = (.5 + 1.3 * abs(math.sin(i * 2.1))) * MM / (math.hypot(way[0], way[1]) or 1)
+        inner.append(tuple(a[k] + way[k] * w for k in range(3)))
+    inner[-1] = inner[0]
+    for i in range(len(rim) - 1):
+        quad = (lift(rim[i]), lift(rim[i + 1]), inner[i + 1], inner[i])
+        if max(q[0] for q in quad) > HINGE_X - 4 * MM:
+            continue
+        uv = [g.uv_bare(.012 * (i % 3) + a, .01 * (i % 14) + b) for a, b in ((0, 0), (.01, 0), (.01, .002), (0, .002))]
+        for tri in ((0, 1, 2), (0, 2, 3)):
+            mesh.add([quad[k] for k in tri], [uv[k] for k in tri], BODY, "lip", sel=("camo", "flap"))
 
 
 def tape(mesh, detail, h):

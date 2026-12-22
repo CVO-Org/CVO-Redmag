@@ -4,13 +4,13 @@ Models for [issue #16](https://github.com/CVO-Org/CVO-Redmag/issues/16). Everyth
 `addons/ammo/data/soviet_tin` is written by the script in this folder. Change the script and
 run it again, don't edit the output.
 
-Each model exists for `762x54`, `545x39` and `762x39`:
+Each model exists for `762x54`, `545x39`, `762x39`, `9x18`, `9x19`, `9x39`, `9x39_sp6` and `127x108`:
 
 | Model | What | `sections` for `hiddenSelections` | Animation sources (0 or 1) |
 |-------|------|------|------|
 | `soviet_tin_<caliber>` | Sealed tin | `camo`, `label` | |
 | `soviet_tin_open_<caliber>` | Lid cut with a can opener and rolled up from a short side, packets inside, tape to close it | `camo`, `inner`, `label`, `camo_tape` | `flap`: 1 = open. `pack_1` to `pack_N`: 1 = taken. `tape`, `flap_off`: 1 = gone |
-| `round_packet_<caliber>` | One packet | `camo` | |
+| `round_packet_<caliber>` | One packet; for `127x108` five loose cartridges | `camo` | |
 | `soviet_crate_<caliber>` | Wooden crate with two sealed tins | `camo`, `camo_label`, `tin`, `tin_label` | `lid`: 1 = open. `tin_1`, `tin_2`, `strap`: 1 = hidden |
 
 | Caliber | Tin | Packets | Crate |
@@ -18,6 +18,14 @@ Each model exists for `762x54`, `545x39` and `762x39`:
 | 7.62x54R | 440 | 22 x 20, paper | 880 |
 | 5.45x39 | 1080 | 36 x 30, paper | 2160 |
 | 7.62x39 | 700 | 35 x 20, cardboard | 1400 |
+| 9x18 | 1280 | 80 x 16, cardboard | 2560 |
+| 9x19 | 1088 | 32 x 34, cardboard | 2176 |
+| 9x39 SP-5 | 520 | 52 x 10, cardboard | 1040 |
+| 9x39 SP-6 | 400 | 40 x 10, cardboard | 800 |
+| 12.7x108 | 85 | none, 17 x 5 loose cartridges | 170 |
+
+12.7x108 lies loose in the tin, in five layers with sheets between them. There `pack_1` to `pack_17`
+each take five cartridges.
 
 `label_762x54_sniper_co.paa` and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R.
 
@@ -86,16 +94,25 @@ The build stops when packets x rounds don't match the count on the label.
 
 ## Where the sizes come from
 
-- **Tin, 365 x 160 mm, 102 mm high for 7.62x54R:** measured by a
-  [forum user](https://nyfirearms.com/forums/curios-relics/60608-spam-can-dimensions.html) as 14 x 6 x 4 inches
-  plus the rim.
-- **Tin, 120 mm high for 5.45x39 and 7.62x39:** an estimate. Two layers of cartridges have to fit.
-- **Crate, 488 x 353 x 151 mm for 880 rounds:**
-  [Arsenal Defense](https://arsenal-defense.com/wp-content/uploads/spec-sheets/762x54.pdf). The model is
-  149 mm high. The two others are 18 mm higher, for their higher tins.
-- **Packets:** the counts are known. Sizes and layout are worked out from the cartridges and the photos in
-  the issue; the layout of 5.45x39 is a guess, no photo shows it.
-- **Masses:** cartridges plus an estimated 1.2 kg per tin and 5.5 kg per crate.
+- **Tin, 365 x 160 x 102 mm for every caliber:** a
+  [guide to Russian packaging](https://lik-o-dil-es.blogspot.com/2018/09/patronnaya-tara.html) (in Russian) gives one standard
+  tin, 57-Ya-04B1, for all calibers: 357 x 156 x 103 mm. The model keeps the slightly larger outline from a
+  [forum user](https://nyfirearms.com/forums/curios-relics/60608-spam-can-dimensions.html), 14 x 6 x 4 inches plus the rim.
+- **Crate, 488 x 353 x 151 mm:**
+  [Arsenal Defense](https://arsenal-defense.com/wp-content/uploads/spec-sheets/762x54.pdf) for 7.62x54R,
+  [Bulcomers](https://bulcomersks.com/military-products/ammunition/small-arms-ammunitions/9x19mm-luger-parabellum-brass-case/)
+  for 9x19. The model is 149 mm high and the same for every caliber. For 12.7x108 a maker gives 480 x 340 x 155 mm.
+- **5.45x39, 7.62x39:** the counts are known. The layout of 5.45x39 is a guess, no photo shows it.
+- **9x18, 9x19:** counts from the packaging guide; 34 per box is the Russian 7N21 load. Other makers pack 9x19
+  differently: Bulcomers has 60 boxes of 20.
+- **9x39:** the counts of 520 (SP-5) and 400 (SP-6) are on the tins in the photos. Boxes of 10 are mentioned by a
+  [collector](https://forum.cartridgecollectors.org/t/9x39-sp5-and-sp6-with-boxes/7510); their size and layout are a guess.
+- **12.7x108:** 85 per tin from [Arcon](https://arconpartners.net/products/ammunition/small-caliber/12-7-x-108-mm-cartridge-with-bullet-type-tracer/).
+  Loose in rows with paper or cardboard between them is from the packaging guide; 5 layers of 17 is worked out from the cartridge.
+- **Packet sizes** are worked out from the cartridges.
+- **Lettering** of 9x39 follows the photos. For 9x18, 9x19 and 12.7x108 no photo was available: it follows the pattern of
+  the other tins.
+- **Masses:** cartridges plus an estimated 1.5 kg per tin and 4 kg per crate.
 
 ## Licence
 

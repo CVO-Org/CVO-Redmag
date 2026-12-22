@@ -24,7 +24,7 @@ RENDERS = os.path.join(HERE, "previews")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 FIRE, FIRE_WOOD = GAME + "fire_tin.rvmat", GAME + "fire_wood.rvmat"
 ANIMATED = ("lid", "tin_1", "tin_2", "strap")     # bones of the crate, the lid first: the geometry only has that one
-CRATE_KG = 5.5                                  # empty crate
+CRATE_KG = 4.0                                  # empty crate
 DEFAULT_LABEL = "762x54_lps"
 GAIN = .5       # the game's daylight washes colours out, so paint them half as bright (linear)
 
@@ -206,6 +206,9 @@ def make_textures(part, parts):
         m = g.Mesh()
         g.packet(m, 0, (0, 0, 0), 0, kind, bottom=True)
         packs.append(m)
+    m = g.Mesh()
+    g.cartridge(m, 0, 0, 0, -1, ())
+    packs.append(m)
     inside = g.open_tin(0)
     inside.faces = [f for f in inside.faces if f["part"] in ("inside", "under")]
     sealed = g.sealed_tin(0)
@@ -405,9 +408,12 @@ def previews(sc, obs, part, parts):
         bpy.ops.render.render(write_still=True)
 
     flat = (0, 0, 0)
-    a, b, e = g.PACKING                 # 7.62x54R, 5.45, 7.62x39
+    a, b, e, *new = g.PACKING           # 7.62x54R, 5.45, 7.62x39 and the others
+    p, q, s, s6, k = new                # 9x18, 9x19, SP-5, SP-6, 12.7
     shot("crate_closed", (-.55, -1.05, .72), (0, 0, .06), [("crate_" + b, flat, flat)])
     shot("crate_open", (.72, -1.35, 1.10), (-.08, 0, .19), [("crateopen_" + a, flat, flat)])
+    shot("crates", (0, -2.3, 1.9), (0, .02, .08),
+         [("crate_" + n, (.62 * (i % 2 - .5), .5 * (.5 - i // 2), 0), flat) for i, n in enumerate((p, q, s, k))])
     back = (0, 0, math.pi / 2)          # the flap at the back
     shot("tins_open", (0, -1.55, 1.45), (0, .03, .13),
          [("open_" + a, (-.30, 0, 0), back), ("open_" + b, (0, 0, 0), back), ("open_" + e, (.30, 0, 0), back)])
@@ -418,11 +424,15 @@ def previews(sc, obs, part, parts):
          [(k + b, (-.42 + .28 * i, 0, 0), back) for i, k in enumerate(("half_", "ajar_", "shut_", "taped_"))])
     shot("tin_taped", (-.42, -.42, .40), (-.02, 0, .055), [("taped_" + b, flat, flat)])
     shot("tin_edge", (-.30, -.22, .30), (-.10, -.03, .115), [("shut_" + b, flat, flat)])
-    shot("tins_sealed", (0, -.62, 1.35), (0, .015, .05),
-         [("sealed_" + a, (-.2, -.1, 0), flat), ("sealed_" + b, (.2, -.1, 0), flat),
-          ("sealed_" + e, (-.2, .1, 0), flat), ("sniper", (.2, .1, 0), flat)])
-    shot("packets", (-.16, -.36, .27), (0, 0, .035),
-         [("packet_" + a, (-.08, 0, 0), (0, 0, .2)), ("packet_" + b, (0, 0, 0), flat), ("packet_" + e, (.08, 0, 0), (0, 0, -.2))])
+    shot("tins_new", (0, -1.95, 1.75), (0, .03, .12), [("open_" + n, (-.56 + .28 * i, 0, 0), back) for i, n in enumerate(new)])
+    shot("tins_new_half", (0, -1.95, 1.75), (0, .03, .12), [("half_" + n, (-.56 + .28 * i, 0, 0), back) for i, n in enumerate(new)])
+    shot("open_127x108", (-.52, -.72, .74), (-.02, 0, .10), [("open_" + k, flat, flat)])
+    shot("tins_sealed", (0, -1.35, 2.45), (0, -.10, .05),
+         [("sealed_" + n, (.40 * (i % 2 - .5), .20 * (1.5 - i // 2), 0), flat) for i, n in enumerate((a, "", b, e, p, q, s, s6, k)) if n]
+         + [("sniper", (.2, .30, 0), flat)])
+    shot("packets", (-.12, -.72, .52), (0, 0, .03),
+         [("packet_" + n, (x, y, 0), (0, 0, r)) for n, x, y, r in (
+             (a, -.20, .06, .2), (b, -.12, .06, 0), (e, -.05, .06, -.2), (p, .04, .06, .1), (s, .13, .06, -.15), (q, -.12, -.07, .1), (k, .09, -.08, .1))])
 
 
 def share(option):

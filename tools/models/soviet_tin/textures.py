@@ -148,6 +148,7 @@ FONT = {
     "У": (3, [[(0, 6), (0, 4), (1, 3), (3, 3)], [(3, 6), (3, 1), (2, 0), (.4, 0)]], [(1.6, 2.2, 2, 3.8)]),
     "Ф": (3.6, [[(1.8, -.2), (1.8, 6.2)], [(.8, 1.4), (0, 2.2), (0, 3.9), (.8, 4.8), (2.8, 4.8), (3.6, 3.9), (3.6, 2.2), (2.8, 1.4), (.8, 1.4)]],
           [(1.05, .8, 1.35, 5.4), (2.25, .8, 2.55, 5.4)]),
+    "Х": (3, [[(0, 0), (3, 6)], [(0, 6), (3, 0)]], [(1.28, 1.6, 1.72, 4.4)]),
     "Ш": (3.6, [[(0, 6), (0, 0), (3.6, 0), (3.6, 6)], [(1.8, 6), (1.8, 0)]], [(.6, -.8, 1, .8), (2.6, -.8, 3, .8)]),
     "-": (1.6, [[(.1, 3), (1.5, 3)]], []),
     ",": (.5, [[(.3, .1), (0, -1)]], []),
@@ -194,6 +195,11 @@ LABELS = {
     "762x54_sniper": ("7", ",62", "ПС", "ГЖ", "СНАЙПЕРСКИЕ", "К03-91", "ВТ", "2", "91", "Т", "440"),
     "762x39_ps": ("7", ",62", "ПС", "ГС", "ОБР.43", "Н31-76-22", "ВУФЛ", "18", "75", "С", "700"),
     "545x39_ps": ("5", ",45", "ПС", "ГС", "", "Н07-84-316", "СФ033", "36", "84", "Б", "1080"),
+    "9x18_pst": ("9", "", "ПСТ", "ГЖ", "", "Т29-87-41", "П-125", "5", "87", "С", "1280"),
+    "9x19_ps": ("9", "Х19", "ПС", "ГС", "", "Т12-06-18", "П-125", "2", "06", "К", "1088"),
+    "9x39_sp5": ("9", ",0", "СП5", "ГС", "СНАЙПЕРСКИЕ", "К41-98", "П-45", "7", "98", "Р", "520"),
+    "9x39_sp6": ("9", ",0", "СП6", "ГС", "", "К12-03", "П-45", "1", "02", "Р", "400"),
+    "127x108_b32": ("12", ",7", "Б-32", "ГЖ", "", "Л46-85-9", "ВТ", "12", "85", "К", "85"),
 }
 
 
@@ -222,9 +228,12 @@ def stencil(X, Y, spec):
     w = text_width(big, 34) + 4 + text_width(small, 18) + 5 + text_width(bullet, 34) + 6 + text_width(case, 18)
     x = -w / 2 - (34 if model else 8)
     x = draw_text(m, X, Y, big, x, top, 34, .92) - 3
-    x = draw_text(m, X, Y, small, x, top, 18, 1.05) + 1
+    x = draw_text(m, X, Y, small, x, top, 18, 1.05) + (1 if small == ",62" else 5)
     x = draw_text(m, X, Y, bullet, x, top, 34, .92)
     draw_text(m, X, Y, case, x, top, 18, 1.05)
+    if bullet == "СП6":             # black bar: armour piercing
+        bar = (np.abs(X + 8) < 62) & (Y > .5) & (Y < 6.5)
+        m[bar] = 1
     if model:
         draw_text(m, X, Y, model, 118 - text_width(model, 18), top + 4, 18)
     if extra:
@@ -297,7 +306,14 @@ def body(maps):
     n = normal_map(height, 2.0)
     n[rim | (part == "")] = (.5, .5, 1)
     col[part == ""] = PAINT_B
-    return col, n, smdi(spec * (1 - .3 * s) + .15 * s, gloss)
+    spec = spec * (1 - .3 * s) + .15 * s
+    # patch of freshly cut steel, see uv_bare
+    px_, py = np.meshgrid(np.arange(part.shape[1]), np.arange(part.shape[0]))
+    m = (px_ < 135) & (py > 690) & (py < 1015)
+    Q = np.stack([px_ * MM / 2, py * MM / 2, px_ * 0.], -1)
+    col[m] = (np.array([.60, .59, .56]) * (.78 + .34 * fbm(Q, 3, 45, 3))[..., None])[m]
+    spec[m], gloss[m] = .8, .6
+    return col, n, smdi(spec, gloss)
 
 
 def label(maps, spec_):
@@ -388,8 +404,19 @@ def inner(maps):
         card, .5 * fbm(P, 40, 98, 2) - .3 * tuck, .9 * flap + .9 * crumple + .8 * fbm(Q, 30, 96, 2) + .3 * seam + .4 * staple))
     n = normal_map(height, np.where(inside, 1.0, 3.0))
     col = mix(paper, metal, inside.astype(float))
+    # 12.7 mm cartridge: x runs from the base to the tip. B-32: black tip, red ring
+    r = part == "round"
+    brass = np.array([.62, .46, .22]) * (.80 + .32 * fbm(P, 12, 401, 4))[..., None]
+    brass = mix(brass, np.array([.33, .24, .13]), smooth(.55, .75, fbm(P, 9, 403, 5)) * .22)
+    shell = mix(brass, np.array([.66, .40, .24]) * (.85 + .25 * fbm(P, 7, 405, 3))[..., None], smooth(105.5, 106.5, x))
+    shell = mix(shell, np.array([.09, .07, .05]), np.maximum(smooth(1, .3, np.abs(x - 106)), smooth(1, .4, np.abs(x - 4))) * .8)
+    shell = mix(shell, np.array([.50, .07, .05]), smooth(127.5, 128.5, x))
+    shell = mix(shell, np.array([.06, .06, .06]), smooth(133.5, 134.5, x))
+    col = mix(col, shell, r.astype(float))
+    n[r] = (.5, .5, 1)
     col[part == ""], n[part == ""] = (.45, .34, .2), (.5, .5, 1)
-    return col, n, smdi(np.where(inside, .30 * (1 - depth * .6), .10 + .16 * wax), np.where(inside, .45, .30 + .15 * wax))
+    spec, gloss = np.where(inside, .30 * (1 - depth * .6), .10 + .16 * wax), np.where(inside, .45, .30 + .15 * wax)
+    return col, n, smdi(np.where(r, np.where(x > 127, .2, .55), spec), np.where(r, .55, gloss))
 
 
 def tape():
@@ -484,11 +511,14 @@ def crate_label(caliber_spec, total, kg):
     model = extra if extra.startswith("ОБР") else ""
     ink = np.zeros(X.shape)
     top = -48 if model else -56
-    x = -185
-    x = draw_text(ink, X, Y, big, x, top, 36, .92) - 3
-    x = draw_text(ink, X, Y, small, x, top, 19, 1.05) + 1
-    x = draw_text(ink, X, Y, bullet, x, top, 36, .92)
+    x = -185 if len(big) < 2 else -192
+    cap = 36 if len(big) < 2 else 31                        # has to end before the strap
+    x = draw_text(ink, X, Y, big, x, top, cap, .92) - 3
+    x = draw_text(ink, X, Y, small, x, top, 19, 1.05) + (1 if small == ",62" else 5)
+    x = draw_text(ink, X, Y, bullet, x, top, cap, .92)
     draw_text(ink, X, Y, case, x, top, 19, 1.05)
+    if bullet == "СП6":
+        ink[(X > -185) & (X < x) & (Y > -67) & (Y < -61)] = 1
     if model:
         draw_text(ink, X, Y, model, -162, -72, 17)
     x = draw_text(ink, X, Y, str(total), -150, -93, 14) + 3

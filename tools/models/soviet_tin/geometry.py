@@ -22,18 +22,26 @@ PACKET = (75 * MM, 54.5 * MM, 55.5 * MM)    # the packet the paper texture is pa
 FLOOR_Z = 2.5 * MM
 
 # How each caliber is packed, in mm. Heights and layouts follow the photos in issue #16.
-#   height   of the tin (the models are built 120 high and then lowered)
+#   height   of the tin (the models are built 120 high and then lowered). All use the same standard tin
 #   total    rounds in the tin, has to match the count on the label
 #   rounds   rounds in one packet
-#   kind     0 = folded waxed paper, 1 = cardboard box
+#   kind     0 = folded waxed paper, 1 = cardboard box, 2 = loose cartridges, a "packet" is a handful of them
 #   size     a single packet
-#   items    x, y, size x, size y, layer of each packet in the tin
+#   items    x, y, size x, size y, layer of each packet in the tin, and its height if it differs from size
 #   round_g  weight of one cartridge in grams
 def _grid(layer, middle=6):
     """Three rows along the tin; the middle one can hold fewer, wider packets."""
     out = [(50 * (i - 2.5), y, 49.8, 50.2, layer) for i in range(6) for y in (-50.4, 50.4)]
     pitch = 50 if middle == 6 else 55
     return out + [(pitch * (i - (middle - 1) / 2), 0, pitch - .4, 50.2, layer) for i in range(middle)]
+
+
+ROUND = 147                         # 12.7x108: length of a cartridge
+ROUNDS = [(18.6 * (i - 8), layer, 1 if (i + layer) % 2 else -1) for layer in range(4, -1, -1) for i in range(17)]
+
+
+def _boxes(nx, ny, layers, px, py, sx, sy):
+    return [(px * (i - (nx - 1) / 2), py * (j - (ny - 1) / 2), sx, sy, k) for k in range(layers) for i in range(nx) for j in range(ny)]
 
 
 PACKING = {
@@ -43,13 +51,29 @@ PACKING = {
                for i in range(8) for s in (-1, 1)]
         + [(55 * (i - 2.5), 0, 54.5, 48.5, 0) for i in range(6)]),
     "545x39": dict(
-        height=120, total=1080, rounds=30, kind=0, size=(49.8, 50.2, 55.5), label="545x39_ps", round_g=10.75,
+        height=102, total=1080, rounds=30, kind=0, size=(49.8, 50.2, 46.5), label="545x39_ps", round_g=10.75,
         items=_grid(1) + _grid(0)),
     "762x39": dict(
-        height=120, total=700, rounds=20, kind=1, size=(49.8, 50.2, 55.5), label="762x39_ps", round_g=16.3,
+        height=102, total=700, rounds=20, kind=1, size=(49.8, 50.2, 46.5), label="762x39_ps", round_g=16.3,
         items=_grid(1, 5) + _grid(0)),
+    "9x18": dict(
+        height=102, total=1280, rounds=16, kind=1, size=(81.8, 27.3, 22.4), label="9x18_pst", round_g=10.0,
+        items=_boxes(4, 5, 4, 82, 27.5, 81.8, 27.3)),
+    "9x19": dict(
+        height=102, total=1088, rounds=34, kind=1, size=(171.8, 30.9, 22.4), label="9x19_ps", round_g=9.5,
+        items=_boxes(2, 4, 4, 172, 31.1, 171.8, 30.9)),
+    # two rows of flat boxes, four more stand on edge between them
+    "9x39": dict(
+        height=102, total=520, rounds=10, kind=1, size=(55.8, 55.8, 23), label="9x39_sp5", round_g=23.0,
+        items=_boxes(6, 2, 4, 56, 80, 55.8, 55.8) + [(56 * (i - 1.5), 0, 55.8, 23.4, 0, 55.8) for i in range(4)]),
+    "9x39_sp6": dict(
+        height=102, total=400, rounds=10, kind=1, size=(55.8, 55.8, 23), label="9x39_sp6", round_g=23.0,
+        items=_boxes(5, 2, 4, 56, 80, 55.8, 55.8)),
+    "127x108": dict(
+        height=102, total=85, rounds=5, kind=2, size=(109, 147, 21.8), label="127x108_b32", round_g=134.0,
+        items=[(ROUNDS[i][0], 0, 93, 147, ROUNDS[i][1]) for i in range(0, 85, 5)]),
 }
-TIN_KG = 1.2
+TIN_KG = 1.5                        # with paper and knife
 
 BODY, LABEL, INNER, WOOD, CRATE, TAPE = "body", "label", "inner", "wood", "crate", "tape"
 TEX_SIZE = {BODY: (1024, 1024), LABEL: (1024, 512), INNER: (1024, 1024), WOOD: (1024, 1024), CRATE: (1024, 1024),
@@ -179,6 +203,14 @@ def uv_flap(x, y):                  # underside of the lid
     return px(INNER, 710 + x * 1500, 880 + y * 1500)
 
 
+def uv_round(s, v):                 # cartridge: s along it in mm, v around its visible half
+    return px(INNER, 20 + s * 2.5, 948 + v * 68)
+
+
+def uv_bare(u, v):                  # freshly cut steel
+    return px(BODY, 20 + (u * 2000) % 100, 700 + (v * 2000) % 300)
+
+
 def uv_packet_wall(variant):
     def f(u, v, half):              # both halves side by side, 3 px/mm
         return px(INNER, 12 + half * 400 + u * 3000, 8 + variant * 188 + 170 - v * 3000)
@@ -244,21 +276,60 @@ def pack_order(caliber):
 
 def pack_points(caliber):
     """Middle of the top of each packet, for the memory LOD."""
-    h = PACKING[caliber]["size"][2]
-    return {f"pack_{n + 1}": (i[0] * MM, i[1] * MM, FLOOR_Z + (i[4] + 1) * h * MM) for n, i in enumerate(pack_order(caliber))}
+    h = PACKING[caliber]["size"][2] if PACKING[caliber]["kind"] < 2 else 17.7
+    return {f"pack_{n + 1}": (i[0] * MM, i[1] * MM, FLOOR_Z + (i[5] if len(i) > 5 else (i[4] + 1) * h) * MM)
+            for n, i in enumerate(pack_order(caliber))}
 
 
 def packets(mesh, detail, caliber):
     """Every packet is a selection of its own, pack_1 to pack_N, so that they can be taken one by one."""
     pack = PACKING[caliber]
     assert len(pack["items"]) * pack["rounds"] == pack["total"], caliber
+    if pack["kind"] == 2:
+        return loose(mesh, detail)
     rnd, h = random.Random(7), pack["size"][2]
     highest = max(i[4] for i in pack["items"])
-    for n, (x, y, sx, sy, layer) in enumerate(pack_order(caliber)):
+    for n, (x, y, sx, sy, layer, *own) in enumerate(pack_order(caliber)):
         up = rnd.uniform(0, .6) * MM if layer == highest else 0
         packet(mesh, detail, ((x + rnd.uniform(-.3, .3)) * MM, (y + rnd.uniform(-.2, .2)) * MM, FLOOR_Z + layer * h * MM + up),
                rnd.uniform(-.014, .014) + math.pi * rnd.randint(0, 1), pack["kind"],
-               [v * MM for v in (sx / 2, sy / 2, h)], f"pack_{n + 1}", look=rnd.randint(0, 1))
+               [v * MM for v in (sx / 2, sy / 2, *(own or [h]))], f"pack_{n + 1}", look=rnd.randint(0, 1))
+
+
+def cartridge(mesh, detail, x, z, way, sel, whole=False):
+    """12.7x108 lying along Y. way: 1 or -1, where the bullet points. In the tin only the upper part is built."""
+    prof = {0: [(0, 10.9), (84, 9.4), (92, 7), (106, 6.9), (126, 5.3), (147, .8)], 1: [(0, 10.9), (84, 9.4), (93, 7), (120, 6), (147, .8)],
+            2: [(0, 10.9), (86, 9.2), (106, 6.9), (147, .8)], 3: [(0, 10.9), (88, 9), (147, .8)]}[detail]
+    n = {0: 6, 1: 4, 2: 3, 3: 2}[detail]
+    a0, a1 = (0, 360) if whole else (-25, 205)
+    n = n * 2 if whole else n
+
+    def at(s, r, k):
+        a = math.radians(a0 + (a1 - a0) * k / n)
+        return ((x + r * math.cos(a)) * MM, way * (s - ROUND / 2) * MM, (z + r * math.sin(a)) * MM), \
+            uv_round(s, abs((2 * k / n) % 2 - 1) if whole else k / n), (s * MM, r * math.cos(a) * MM, r * math.sin(a) * MM)
+
+    def add(q):
+        q = q if way < 0 else q[::-1]
+        mesh.add([i[0] for i in q], [i[1] for i in q], INNER, "round", tp=[i[2] for i in q], sel=sel)
+    for (s0, r0), (s1, r1) in zip(prof, prof[1:]):
+        for k in range(n):
+            add([at(s0, r0, k), at(s0, r0, k + 1), at(s1, r1, k + 1), at(s1, r1, k)])
+    for k in range(1, n - (1 if whole else 0)):         # base
+        c = [at(0, 10.9, j) for j in (0, k + 1, k)]
+        add([(p, uv_round(1 + i, .5), t_) for i, (p, _, t_) in enumerate(c)])
+
+
+def loose(mesh, detail):
+    """Five layers of 12.7 mm cartridges, head to tail, with cardboard between them. Taken five at a time."""
+    rnd, side = random.Random(9), uv_packet_wall(1)
+    for i, (x, layer, way) in enumerate(ROUNDS):
+        sel = (f"pack_{i // 5 + 1}",)
+        cartridge(mesh, detail, x + rnd.uniform(-.2, .2), FLOOR_Z / MM + 10.9 + layer * 17.7, way, sel)
+        if i % 17 == 16 and layer:          # the sheet below goes with the last cartridge on it
+            q, z = [(-158, -68), (158, -68), (158, 68), (-158, 68)], FLOOR_Z / MM + 10.9 + (layer - .5) * 17.7
+            uv = [side(*c, 0) for c in ((.005, .003), (.095, .003), (.095, .05), (.005, .05))]
+            mesh.add([(a * MM, b * MM, z * MM) for a, b in q], uv, INNER, "sheet", sel=sel)
 
 
 def packet(mesh, detail, pos, turn, kind, size=None, sel=None, bottom=False, look=0):
@@ -311,14 +382,20 @@ def open_tin(detail=0, caliber="762x54"):
     amp = .8 * MM if detail < 2 else 0
     cut = closure.outline(segs, nx, amp)
     n = len(outer)
+    # the paint has chipped off along the cut
+    edge = [tuple(o + (c - o) * (.45 + .25 * math.sin(i * 2.3)) for o, c in zip(outer[i], cut[i])) for i in range(n)]
     for i in range(n):
         j = (i + 1) % n
         u1 = total if j == 0 else u[j]
         half = 0 if (u[i] + u1) / 2 < total / 2 else 1
+        z = PANEL_Z - .6 * MM
         uv = [uv_rim(a - half * total / 2, v * MM, half) for a, v in ((u[i], 12), (u1, 12), (u1, 14.5), (u[i], 14.5))]
-        poly = [(*outer[i], PANEL_Z), (*outer[j], PANEL_Z), (*cut[j], PANEL_Z - 1.2 * MM), (*cut[i], PANEL_Z - 1.2 * MM)]
+        poly = [(*outer[i], PANEL_Z), (*outer[j], PANEL_Z), (*edge[j], z), (*edge[i], z)]
+        bare = [(*edge[i], z), (*edge[j], z), (*cut[j], PANEL_Z - 1.2 * MM), (*cut[i], PANEL_Z - 1.2 * MM)]
+        buv = [uv_bare(.01 + .012 * (i % 3) + a, .01 * (i % 14) + b) for a, b in ((0, 0), (.01, 0), (.01, .002), (0, .002))]
         for tri in ((0, 1, 2), (0, 2, 3)):
             m.add([poly[k] for k in tri], [uv[k] for k in tri], BODY, "lip", sel=("camo",))
+            m.add([bare[k] for k in tri], [buv[k] for k in tri], BODY, "lip", sel=("camo",))
     lathe(m, [(-4.2 * MM, 2 * MM, 0), (-1.2 * MM, 6.8 * MM, 5.6 * MM), (-1.2 * MM, PANEL_Z - .3 * MM, 114 * MM)],
           segs, uv_inner_wall, INNER, "inside", inward=True, sel=("inner",))
     cap(m, ring(HX, HY, CORNER, segs, -4.2 * MM)[0], 2 * MM, uv_floor, INNER, "inside", sel=("inner",))
@@ -334,6 +411,10 @@ def open_tin(detail=0, caliber="762x54"):
 def single_packet(detail=0, caliber="762x54"):
     m = Mesh()
     lx, ly, lz = PACKING[caliber]["size"]
+    if PACKING[caliber]["kind"] == 2:
+        for i in range(5):
+            cartridge(m, detail, 21.8 * (i - 2), 10.9, 1, ("camo",), whole=True)
+        return m
     packet(m, detail, (0, 0, 0), 0, PACKING[caliber]["kind"], [v * MM for v in (lx / 2, ly / 2, lz)], bottom=True)
     return m
 
