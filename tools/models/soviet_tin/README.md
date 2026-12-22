@@ -9,7 +9,7 @@ Each model exists for `762x54`, `545x39` and `762x39`:
 | Model | What | `sections` for `hiddenSelections` | Animation sources (0 or 1) |
 |-------|------|------|------|
 | `soviet_tin_<caliber>` | Sealed tin | `camo`, `label` | |
-| `soviet_tin_open_<caliber>` | Lid cut out, packets inside | `camo`, `inner` | `pack_1` to `pack_N`: 1 = taken |
+| `soviet_tin_open_<caliber>` | Lid cut with a can opener and rolled up from a short side, packets inside, tape to close it | `camo`, `inner`, `label`, `camo_tape` | `flap`: 1 = open. `pack_1` to `pack_N`: 1 = taken. `tape`, `flap_off`: 1 = gone |
 | `round_packet_<caliber>` | One packet | `camo` | |
 | `soviet_crate_<caliber>` | Wooden crate with two sealed tins | `camo`, `camo_label`, `tin`, `tin_label` | `lid`: 1 = open. `tin_1`, `tin_2`, `strap`: 1 = hidden |
 
@@ -28,6 +28,9 @@ Each model exists for `762x54`, `545x39` and `762x39`:
 
 ```cpp
 class AnimationSources {
+    class flap { source = "user"; animPeriod = 1; initPhase = 1; };
+    class tape { source = "user"; animPeriod = 0; initPhase = 1; };
+    class flap_off: tape { initPhase = 0; };
     class pack_1 { source = "user"; animPeriod = 0; initPhase = 0; };
     class pack_2: pack_1 {};
     // ... up to pack_N
@@ -41,6 +44,29 @@ _tin animateSource [format ["pack_%1", _taken], 1, true];
 
 Hide `strap` on the crate before opening `lid`.
 
+## Closing a tin for transport
+
+With every source at 0 the opened tin is folded shut and taped. That is why the config above
+starts `flap` and `tape` at 1: open, no tape.
+
+| Stage | `flap` | `tape` |
+|-------|--------|--------|
+| Open | 1 | 1 |
+| Folded down | 0 | 1 |
+| Taped shut | 0 | 0 |
+
+```sqf
+_tin animateSource ["flap", 0];          // fold it down
+_tin animateSource ["tape", 0, true];    // once it is down
+```
+
+The packets keep their state, so a tin that is half empty stays half empty. Take the tape off before
+opening the flap. `flap_off` = 1 removes the flap, for a lid that was cut out completely. The `shade`
+selection only serves the shadow and follows `flap` by itself.
+
+The lid is a chain of eight bones, `flap_1` at the hinge to `flap_8` at the tip, all driven by `flap`. Where they
+start and how far they bend is in `SECTIONS` and `SLOPES` in `closure.py`, its dents are in `dents`.
+
 ## Build
 
 Needs Blender 5.3 and Arma 3 Tools (`IMAGETOPAA` overrides the path of `ImageToPAA.exe`).
@@ -53,7 +79,7 @@ python tools/models/check_p3d.py "addons/ammo/data/soviet_tin/*.p3d" --root cvo\
 The build also writes `soviet_tin.blend` and the PNG textures in `png`. Neither is in the repo.
 
 After `--`: `--no-textures` and `--no-previews` skip a step; `--textures=0/4` and `--previews=0/3` do
-only a share, to run several side by side.
+only a share, to run several side by side. `--only=tin_taped,tin_stages` renders just these pictures.
 
 **Another caliber:** add it to `PACKING` in `geometry.py` and its lettering to `LABELS` in `textures.py`.
 The build stops when packets x rounds don't match the count on the label.

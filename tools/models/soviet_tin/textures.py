@@ -341,12 +341,13 @@ def facets(P, seed, folds=26):
 def inner(maps):
     P, N, part = maps
     x, y, z = (P[..., i] / MM for i in range(3))
-    inside = part == "inside"
+    lid = part == "under"
+    inside = (part == "inside") | lid
     # bare lacquered steel
     metal = np.array([.47, .44, .36]) * (.82 + .36 * fbm(P, 16, 81, 5))[..., None]
     metal = mix(metal, RUST * 1.2, smooth(.60, .80, fbm(P, 11, 83, 6)) * .45)
     depth = np.where(inside & (np.abs(N[..., 2]) < .5), smooth(118, 10, z), np.where(z < 10, 1, 0))
-    metal = metal * (1 - .60 * depth)[..., None]
+    metal = metal * (1 - .60 * depth)[..., None] * np.where(lid, 1.12, 1)[..., None]
     # waxed kraft paper: x runs along the cartridges, the folded ends are at +-x
     lx, ly, lz = (a / MM for a in PACKET)
     Q = P + np.where(z < 10, .5, 0)[..., None] * (np.abs(N[..., 2:3]) > .7)     # the second top looks different
@@ -389,6 +390,25 @@ def inner(maps):
     col = mix(paper, metal, inside.astype(float))
     col[part == ""], n[part == ""] = (.45, .34, .2), (.5, .5, 1)
     return col, n, smdi(np.where(inside, .30 * (1 - depth * .6), .10 + .16 * wax), np.where(inside, .45, .30 + .15 * wax))
+
+
+def tape():
+    """Cloth tape. Repeats along the picture."""
+    w, h = TEX_SIZE["tape"]
+    X, Y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+    a = X / w * 2 * np.pi
+    ring_ = lambda r: np.stack([np.cos(a) * r * MM, np.sin(a) * r * MM, Y / 4 * MM], -1)      # noise without a seam
+    P = ring_(256 / 2 / np.pi)
+    weave = .5 + .25 * np.sin(X * 2 * np.pi / 8) + .25 * np.sin(Y * 2 * np.pi / 8)
+    folds = np.abs(fbm(P * (1, 1, .35), 26, 303, 3) - .5)
+    crease = smooth(.035, .0, folds)
+    edge = np.minimum(np.abs(Y - 6), np.abs(Y - 198)) / 4
+    col = mix(np.array([.40, .41, .38]), np.array([.31, .32, .29]), smooth(.3, .7, fbm(P, 30, 301, 4)))
+    col = col * (.93 + .10 * weave)[..., None]
+    col = mix(col, col * 1.35, crease * .5)
+    col = mix(col, np.array([.22, .19, .14]), (.55 * smooth(3, 0, edge) + .35 * smooth(.5, .75, fbm(P, 14, 305, 5)))[..., None][..., 0])
+    height, spec, gloss = 1.0 * crease + .12 * weave + .8 * fbm(P, 22, 307, 3), .26 - .1 * crease, np.full(X.shape, .42)
+    return col, normal_map(height, 2.2), smdi(spec, gloss)
 
 
 # --- crate ----------------------------------------------------------------------------------

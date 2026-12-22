@@ -1,7 +1,7 @@
 """Parametric geometry of the Soviet ammo tin. Units: metres, Z up, X = long axis.
 
 Every face carries a texture-space position (tp) and normal (tn), so textures can be
-painted from the undeformed shape: the folded lid is painted as if it were still flat.
+painted from the undeformed shape: the bent lid is painted as if it were still flat.
 """
 import math
 import random
@@ -17,7 +17,7 @@ HX, HY = LENGTH / 2 - RIM, WIDTH / 2 - RIM
 CORNER = 34 * MM
 PANEL_Z = 115.5 * MM                # lid panel, recessed below the rim
 PANEL_OFF = -1.6 * MM
-LIP = 2.5 * MM                      # ragged edge left where the lid was cut out
+LIP = 2.5 * MM                      # ragged edge left where the lid was cut
 PACKET = (75 * MM, 54.5 * MM, 55.5 * MM)    # the packet the paper texture is painted for
 FLOOR_Z = 2.5 * MM
 
@@ -43,16 +43,17 @@ PACKING = {
                for i in range(8) for s in (-1, 1)]
         + [(55 * (i - 2.5), 0, 54.5, 48.5, 0) for i in range(6)]),
     "545x39": dict(
-        height=120, total=1080, rounds=30, kind=0, size=(49.8, 50.2, 56), label="545x39_ps", round_g=10.75,
+        height=120, total=1080, rounds=30, kind=0, size=(49.8, 50.2, 55.5), label="545x39_ps", round_g=10.75,
         items=_grid(1) + _grid(0)),
     "762x39": dict(
-        height=120, total=700, rounds=20, kind=1, size=(49.8, 50.2, 56), label="762x39_ps", round_g=16.3,
+        height=120, total=700, rounds=20, kind=1, size=(49.8, 50.2, 55.5), label="762x39_ps", round_g=16.3,
         items=_grid(1, 5) + _grid(0)),
 }
 TIN_KG = 1.2
 
-BODY, LABEL, INNER, WOOD, CRATE = "body", "label", "inner", "wood", "crate"
-TEX_SIZE = {BODY: (1024, 1024), LABEL: (1024, 512), INNER: (1024, 1024), WOOD: (1024, 1024), CRATE: (1024, 1024)}
+BODY, LABEL, INNER, WOOD, CRATE, TAPE = "body", "label", "inner", "wood", "crate", "tape"
+TEX_SIZE = {BODY: (1024, 1024), LABEL: (1024, 512), INNER: (1024, 1024), WOOD: (1024, 1024), CRATE: (1024, 1024),
+            TAPE: (1024, 256)}
 LABEL_PX = 2750                     # px per metre on the lid
 
 
@@ -174,6 +175,10 @@ def uv_floor(x, y):
     return px(INNER, 200 + x * 1000, 860 - y * 1000)
 
 
+def uv_flap(x, y):                  # underside of the lid
+    return px(INNER, 710 + x * 1500, 880 + y * 1500)
+
+
 def uv_packet_wall(variant):
     def f(u, v, half):              # both halves side by side, 3 px/mm
         return px(INNER, 12 + half * 400 + u * 3000, 8 + variant * 188 + 170 - v * 3000)
@@ -250,7 +255,7 @@ def packets(mesh, detail, caliber):
     rnd, h = random.Random(7), pack["size"][2]
     highest = max(i[4] for i in pack["items"])
     for n, (x, y, sx, sy, layer) in enumerate(pack_order(caliber)):
-        up = rnd.uniform(0, 1.6) * MM if layer == highest else 0
+        up = rnd.uniform(0, .6) * MM if layer == highest else 0
         packet(mesh, detail, ((x + rnd.uniform(-.3, .3)) * MM, (y + rnd.uniform(-.2, .2)) * MM, FLOOR_Z + layer * h * MM + up),
                rnd.uniform(-.014, .014) + math.pi * rnd.randint(0, 1), pack["kind"],
                [v * MM for v in (sx / 2, sy / 2, h)], f"pack_{n + 1}", look=rnd.randint(0, 1))
@@ -296,14 +301,15 @@ def place(mesh, local, turn, pos, sel, part):
 
 
 def open_tin(detail=0, caliber="762x54"):
-    """The lid is cut out along the rim and gone."""
+    """The lid is cut on three sides. Modelled as it is transported: folded down and taped.
+    The animations open the flap and hide the tape."""
+    import closure
     m = Mesh()
     segs = shell(m, detail)
-    nx = {0: 12, 1: 6, 2: 0, 3: 0}[detail]
+    nx = closure.FLAP_COLUMNS[detail]
     outer, u, total = ring(HX, HY, CORNER, segs, PANEL_OFF, lsub=nx)
-    cut, _, _ = ring(HX, HY, CORNER, segs, PANEL_OFF - LIP, lsub=nx)
     amp = .8 * MM if detail < 2 else 0
-    cut = [(x + amp * math.sin(x * 811 + y * 1370), y + amp * math.sin(x * 977 + y * 613 + 2)) for x, y in cut]
+    cut = closure.outline(segs, nx, amp)
     n = len(outer)
     for i in range(n):
         j = (i + 1) % n
@@ -316,8 +322,12 @@ def open_tin(detail=0, caliber="762x54"):
     lathe(m, [(-4.2 * MM, 2 * MM, 0), (-1.2 * MM, 6.8 * MM, 5.6 * MM), (-1.2 * MM, PANEL_Z - .3 * MM, 114 * MM)],
           segs, uv_inner_wall, INNER, "inside", inward=True, sel=("inner",))
     cap(m, ring(HX, HY, CORNER, segs, -4.2 * MM)[0], 2 * MM, uv_floor, INNER, "inside", sel=("inner",))
+    closure.flap(m, detail, segs, nx, amp)
     lower(m, caliber)
     packets(m, detail, caliber)
+    closure.tape(m, detail, PACKING[caliber]["height"])
+    # the bone of the shadow block has to be in every LOD: a tiny face inside the bottom
+    m.add([(0, 0, MM), (0, 2 * MM, MM), (2 * MM, 0, MM)], [uv_bottom(0, 0)] * 3, BODY, "bottom", sel=("camo", "shade"))
     return m
 
 

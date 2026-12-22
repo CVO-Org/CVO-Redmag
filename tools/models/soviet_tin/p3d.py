@@ -3,6 +3,7 @@ import struct
 
 import numpy as np
 
+import closure
 from geometry import corner_normals, face_normal
 
 SHADOW_VOLUME = 1.0e4
@@ -55,6 +56,9 @@ def lod(resolution, mesh=None, materials=None, props=None, mass=None, component=
             sel = selections.setdefault(s, (set(), set()))
             sel[0].update(ids)
             sel[1].add(count)
+        if "flap" in f["sel"] and not component:        # each point hangs on one bone only
+            for i, p in zip(ids, f["p"]):
+                selections.setdefault(closure.BONES[closure.section(p[0])], (set(), set()))[0].add(i)
         count += 1
     for p in points or []:
         i = point(np.array(points[p] if isinstance(points, dict) else p, float))

@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
+import closure  # noqa: E402
 import crate as c  # noqa: E402
 import geometry as g  # noqa: E402
 import p3d  # noqa: E402
@@ -33,6 +34,7 @@ def model_materials(label):
         g.BODY: (GAME + "soviet_tin_co.paa", GAME + "soviet_tin.rvmat"),
         g.LABEL: (GAME + f"label_{label}_co.paa", GAME + "soviet_tin_label.rvmat"),
         g.INNER: (GAME + "soviet_tin_inner_co.paa", GAME + "soviet_tin_inner.rvmat"),
+        g.TAPE: (GAME + "soviet_tin_tape_co.paa", GAME + "soviet_tin_tape.rvmat"),
         g.WOOD: (GAME + "soviet_crate_co.paa", GAME + "soviet_crate.rvmat"),
         g.CRATE: (GAME + f"crate_{label}_co.paa", GAME + "soviet_crate_label.rvmat"),
     }
@@ -83,7 +85,7 @@ def save_text(name, text):
 
 
 def materials():
-    for name, spec, power in (("soviet_tin", .5, 60), ("soviet_tin_label", .5, 60), ("soviet_tin_inner", .3, 40),
+    for name, spec, power in (("soviet_tin", .5, 60), ("soviet_tin_label", .5, 60), ("soviet_tin_inner", .3, 40), ("soviet_tin_tape", .2, 30),
                               ("soviet_crate", .2, 30), ("soviet_crate_label", .2, 30)):
         tex = [GAME + name + "_nohq.paa", "#(argb,8,8,3)color(0.5,0.5,0.5,0.5,DT)", "#(argb,8,8,3)color(0,0,0,0,MC)",
                "#(argb,8,8,3)color(1,1,1,1,AS)", GAME + name + "_smdi.paa", "#(ai,64,64,1)fresnel(1.3,0.8)",
@@ -94,26 +96,26 @@ def materials():
     save_text("fire_wood.rvmat", 'surfaceInfo = "a3\\data_f\\penetration\\wood.bisurf";\n')
 
 
-LID = """            class lid {
+TURN = """            class {0} {{
                 type = "rotation";
-                source = "lid";
-                selection = "lid";
-                begin = "lid_axis";
-                end = "lid_axis_end";
+                source = "{1}";
+                selection = "{0}";
+                begin = "{0}_axis";
+                end = "{0}_axis_end";
                 memory = 1;
                 minValue = 0;
                 maxValue = 1;
                 angle0 = 0;
-                angle1 = -%s;
-            };
+                angle1 = -{2};
+            }};
 """
 HIDE = """            class {0} {{
                 type = "hide";
-                source = "{0}";
-                selection = "{0}";
+                source = "{1}";
+                selection = "{2}";
                 minValue = 0;
                 maxValue = 1;
-                hideValue = 0.5;
+                hideValue = {3};
             }};
 """
 
@@ -129,11 +131,13 @@ def export():
         for detail, res in enumerate(resolutions):
             m = make(detail)
             if not detail:
-                sections[name] = sorted({x for f in m.faces for x in f["sel"]} - set(ANIMATED) - {x for x in points if x.startswith("pack_")})
+                sections[name] = sorted({x for f in m.faces for x in f["sel"]} - set(ANIMATED) - set(points) - {"shade", "flap"})
             lods.append(p3d.lod(res, m, model_materials(label), props=None if detail else {"autocenter": "0"}))
         kind = dict(solid=True) if solid else dict(component="Component01")
-        hull, shade = (hull, shade) if solid else (g.prism(*hull), g.prism(*shade))
-        lods.append(p3d.lod(p3d.SHADOW_VOLUME, shade, all_sharp=True, solid=solid))
+        hull = hull if solid else g.prism(*hull)
+        blocks = isinstance(shade, g.Mesh)
+        shade = shade if blocks else g.prism(*shade)
+        lods.append(p3d.lod(p3d.SHADOW_VOLUME, shade, all_sharp=True, solid=blocks))
         lods.append(p3d.lod(p3d.GEOMETRY, hull, mass=mass, props={"autocenter": "0", "class": "house", "map": "hide"}, **kind))
         lods.append(p3d.lod(p3d.MEMORY, points=points))
         lods.append(p3d.lod(p3d.VIEW_GEOMETRY, hull, **kind))
@@ -152,8 +156,8 @@ def export():
             return x - 4 * mm, y - 4 * mm, r, 4 * mm, top
         top = {"action": (0, 0, h)}
         model("soviet_tin_" + cal, lambda d, k=cal: g.sealed_tin(d, k), (1, 2, 4, 8), block, shade(h - 10 * mm), full, top, label, FIRE)
-        model("soviet_tin_open_" + cal, lambda d, k=cal: g.open_tin(d, k), (1, 2, 4, 8), block, shade(45 * mm), full,
-              {**top, **g.pack_points(cal)}, label, FIRE)     # low shadow block, so that the bottom of the tin isn't black
+        model("soviet_tin_open_" + cal, lambda d, k=cal: g.open_tin(d, k), (1, 2, 4, 8), block, closure.shadow(cal), full,
+              {**top, **g.pack_points(cal), **closure.points(cal)}, label, FIRE)
         lx, ly, lz = (v * mm for v in pack["size"])
         model("round_packet_" + cal, lambda d, k=cal: g.single_packet(d, k), (1, 2), (lx / 2, ly / 2, 2.5 * mm, 0, lz),
               (lx / 2 - 4 * mm, ly / 2 - 4 * mm, 2.5 * mm, 4 * mm, lz - 4 * mm), kg * pack["rounds"], {"action": (0, 0, lz)}, label, FIRE)
@@ -164,17 +168,29 @@ def export():
         if n.startswith("soviet_crate"):
             return ANIMATED
         if n.startswith("soviet_tin_open_"):
-            return [f"pack_{i + 1}" for i in range(len(g.PACKING[n[16:]]["items"]))]
+            # flap and shade first: the shadow only has those
+            return closure.BONES + ["shade"] + [f"pack_{i + 1}" for i in range(len(g.PACKING[n[16:]]["items"]))] + ["tape"]
         return []
 
     def skeleton(n):
         if not bones(n):
             return f"    class cvo_redmag_{n}_skeleton: Default {{}};\n"
-        pairs = ",\n".join(f'            "{b}", ""' for b in bones(n))
+        parent = dict(zip(closure.BONES[1:], closure.BONES))
+        pairs = ",\n".join(f'            "{b}", "{parent.get(b, "")}"' for b in bones(n))
         return f"    class cvo_redmag_{n}_skeleton: Default {{\n        skeletonBones[] = {{\n{pairs}\n        }};\n    }};\n"
 
+    def animation(b):
+        if b == "lid":
+            return TURN.format(b, b, c.OPEN)
+        if b in closure.BONES:
+            i = closure.BONES.index(b)
+            return TURN.format(b, "flap", round(closure.BENDS[i], 4)) + HIDE.format(b + "_off", "flap_off", b, .5)
+        if b == "shade":            # the full shadow block, gone as soon as the flap moves
+            return HIDE.format(b, "flap", b, .05)
+        return HIDE.format(b, b, b, .5)
+
     def entry(n, ss):
-        anim = "".join(LID % c.OPEN if b == "lid" else HIDE.format(b) for b in bones(n))
+        anim = "".join(map(animation, bones(n)))
         anim = f"        class Animations {{\n{anim}        }};\n" if anim else ""
         names = ", ".join(f'"{x}"' for x in ss)
         return f'    class {n}: Default {{\n        skeletonName = "cvo_redmag_{n}_skeleton";\n        sections[] = {{{names}}};\n{anim}    }};\n'
@@ -191,10 +207,10 @@ def make_textures(part, parts):
         g.packet(m, 0, (0, 0, 0), 0, kind, bottom=True)
         packs.append(m)
     inside = g.open_tin(0)
-    inside.faces = [f for f in inside.faces if f["part"] == "inside"]
+    inside.faces = [f for f in inside.faces if f["part"] in ("inside", "under")]
     sealed = g.sealed_tin(0)
     jobs = [("soviet_tin", lambda: t.body(t.raster([sealed], g.BODY))), ("soviet_tin_inner", lambda: t.inner(t.raster([inside, *packs], g.INNER))),
-            ("soviet_crate", t.wood)]
+            ("soviet_crate", t.wood), ("soviet_tin_tape", t.tape)]
     for name, spec in t.LABELS.items():
         jobs.append((f"label_{name}", lambda s=spec: t.label(t.raster([sealed], g.LABEL), s)))
         pack = next(p for p in g.PACKING.values() if str(p["total"]) == spec[-1])
@@ -311,19 +327,22 @@ def scene(save):
     sc = bpy.context.scene
     base = {g.BODY: material("body", "soviet_tin_co", "soviet_tin"),
             g.INNER: material("inner", "soviet_tin_inner_co", "soviet_tin_inner"),
+            g.TAPE: material("tape", "soviet_tin_tape_co", "soviet_tin_tape"),
             g.WOOD: material("wood", "soviet_crate_co", "soviet_crate")}
     mats = {k: {**base, g.LABEL: material("label_" + k, f"label_{k}_co", "soviet_tin_label"),
                 g.CRATE: material("crate_" + k, f"crate_{k}_co", "soviet_crate_label")} for k in t.LABELS}
     obs = {}
     for i, (cal, pack) in enumerate(g.PACKING.items()):
         m, y = mats[pack["label"]], i * .55
-        half = g.open_tin(0, cal)
+        tin = g.open_tin(0, cal)
         taken = {f"pack_{k + 1}" for k in range(len(pack["items"]) * 3 // 5)}
-        half.faces = [f for f in half.faces if not set(f["sel"]) & taken]
+        tied = ("tape",)
         box = c.crate(0, cal)
         for key, name, mesh, px in (
-                ("sealed_", "soviet_tin_", g.sealed_tin(0, cal), 0), ("open_", "soviet_tin_open_", g.open_tin(0, cal), .45),
-                ("half_", "preview_half_", half, .9), ("packet_", "round_packet_", g.single_packet(0, cal), 1.2),
+                ("sealed_", "soviet_tin_", g.sealed_tin(0, cal), 0), ("open_", "soviet_tin_open_", closure.pose(tin, cal, 1, tied), .45),
+                ("half_", "preview_half_", closure.pose(tin, cal, 1, {*tied, *taken}), .9),
+                ("ajar_", "preview_ajar_", closure.pose(tin, cal, .35, {*tied, *taken}), 3.4),
+                ("shut_", "preview_shut_", closure.pose(tin, cal, 0, tied), 3.8), ("taped_", "preview_taped_", tin, 4.2), ("packet_", "round_packet_", g.single_packet(0, cal), 1.2),
                 ("crate_", "soviet_crate_", box, 1.6),
                 ("crateopen_", "preview_crate_open_", c.pose(box, cal, c.OPEN, ("strap",)), 2.5)):
             obs[key + cal] = to_object(name + cal, mesh, m)
@@ -367,10 +386,12 @@ def previews(sc, obs, part, parts):
     sc.camera = cam
     from mathutils import Vector
 
-    count = 0
+    count, only = 0, [n for x in ARGS if x.startswith("--only=") for n in x[7:].split(",")]
 
     def shot(name, eye, at, show):
         nonlocal count
+        if only and name not in only:
+            return
         count += 1
         if count % parts != part:
             return
@@ -387,11 +408,16 @@ def previews(sc, obs, part, parts):
     a, b, e = g.PACKING                 # 7.62x54R, 5.45, 7.62x39
     shot("crate_closed", (-.55, -1.05, .72), (0, 0, .06), [("crate_" + b, flat, flat)])
     shot("crate_open", (.72, -1.35, 1.10), (-.08, 0, .19), [("crateopen_" + a, flat, flat)])
-    shot("tins_open", (0, -1.45, 1.55), (0, 0, .05),
-         [("open_" + a, (-.40, 0, 0), flat), ("open_" + b, (0, 0, 0), flat), ("open_" + e, (.40, 0, 0), flat)])
-    shot("tins_half", (0, -1.45, 1.55), (0, 0, .05),
-         [("half_" + a, (-.40, 0, 0), flat), ("half_" + b, (0, 0, 0), flat), ("half_" + e, (.40, 0, 0), flat)])
-    shot("open_762x54", (-.30, -.52, .62), (0, 0, .05), [("open_" + a, flat, flat)])
+    back = (0, 0, math.pi / 2)          # the flap at the back
+    shot("tins_open", (0, -1.55, 1.45), (0, .03, .13),
+         [("open_" + a, (-.30, 0, 0), back), ("open_" + b, (0, 0, 0), back), ("open_" + e, (.30, 0, 0), back)])
+    shot("tins_half", (0, -1.55, 1.45), (0, .03, .13),
+         [("half_" + a, (-.30, 0, 0), back), ("half_" + b, (0, 0, 0), back), ("half_" + e, (.30, 0, 0), back)])
+    shot("open_762x54", (-.75, -1.10, 1.02), (.08, 0, .20), [("open_" + a, flat, flat)])
+    shot("tin_stages", (0, -1.85, 1.50), (0, .03, .16),
+         [(k + b, (-.42 + .28 * i, 0, 0), back) for i, k in enumerate(("half_", "ajar_", "shut_", "taped_"))])
+    shot("tin_taped", (-.42, -.42, .40), (-.02, 0, .055), [("taped_" + b, flat, flat)])
+    shot("tin_edge", (-.30, -.22, .30), (-.10, -.03, .115), [("shut_" + b, flat, flat)])
     shot("tins_sealed", (0, -.62, 1.35), (0, .015, .05),
          [("sealed_" + a, (-.2, -.1, 0), flat), ("sealed_" + b, (.2, -.1, 0), flat),
           ("sealed_" + e, (-.2, .1, 0), flat), ("sniper", (.2, .1, 0), flat)])
