@@ -1,0 +1,360 @@
+"""Parametric geometry of the Soviet ammo tin. Units: metres, Z up, X = long axis.
+
+Every face carries a texture-space position (tp) and normal (tn), so textures can be
+painted from the undeformed shape: the folded lid is painted as if it were still flat.
+"""
+import math
+import random
+
+import numpy as np
+
+MM = 0.001
+
+# Outer size, including the rolled rim. See README.md for where the numbers come from.
+LENGTH, WIDTH, HEIGHT = 365 * MM, 160 * MM, 120 * MM
+RIM = 2.6 * MM                      # how far the rim stands out from the wall
+HX, HY = LENGTH / 2 - RIM, WIDTH / 2 - RIM
+CORNER = 34 * MM
+PANEL_Z = 115.5 * MM                # lid panel, recessed below the rim
+PANEL_OFF = -1.6 * MM
+LIP = 2.5 * MM                      # ragged edge left where the lid was cut out
+PACKET = (75 * MM, 54.5 * MM, 55.5 * MM)    # the packet the paper texture is painted for
+FLOOR_Z = 2.5 * MM
+
+# How each caliber is packed, in mm. Heights and layouts follow the photos in issue #16.
+#   height   of the tin (the models are built 120 high and then lowered)
+#   total    rounds in the tin, has to match the count on the label
+#   rounds   rounds in one packet
+#   kind     0 = folded waxed paper, 1 = cardboard box
+#   size     a single packet
+#   items    x, y, size x, size y, layer of each packet in the tin
+#   round_g  weight of one cartridge in grams
+def _grid(layer, middle=6):
+    """Three rows along the tin; the middle one can hold fewer, wider packets."""
+    out = [(50 * (i - 2.5), y, 49.8, 50.2, layer) for i in range(6) for y in (-50.4, 50.4)]
+    pitch = 50 if middle == 6 else 55
+    return out + [(pitch * (i - (middle - 1) / 2), 0, pitch - .4, 50.2, layer) for i in range(middle)]
+
+
+PACKING = {
+    "762x54": dict(
+        height=102, total=440, rounds=20, kind=0, size=(51, 39, 93), label="762x54_lps", round_g=22.7,
+        items=[(39 * (i - 3.5), s * (48 if i in (0, 7) else 50.2), 38.8, 46 if i in (0, 7) else 51, 0)
+               for i in range(8) for s in (-1, 1)]
+        + [(55 * (i - 2.5), 0, 54.5, 48.5, 0) for i in range(6)]),
+    "545x39": dict(
+        height=120, total=1080, rounds=30, kind=0, size=(49.8, 50.2, 56), label="545x39_ps", round_g=10.75,
+        items=_grid(1) + _grid(0)),
+    "762x39": dict(
+        height=120, total=700, rounds=20, kind=1, size=(49.8, 50.2, 56), label="762x39_ps", round_g=16.3,
+        items=_grid(1, 5) + _grid(0)),
+}
+TIN_KG = 1.2
+
+BODY, LABEL, INNER, WOOD, CRATE = "body", "label", "inner", "wood", "crate"
+TEX_SIZE = {BODY: (1024, 1024), LABEL: (1024, 512), INNER: (1024, 1024), WOOD: (1024, 1024), CRATE: (1024, 1024)}
+LABEL_PX = 2750                     # px per metre on the lid
+
+
+class Mesh:
+    def __init__(self):
+        self.faces = []             # dicts: p, uv, tp, mat, part, sel
+
+    def add(self, p, uv, mat, part, tp=None, sel=()):
+        p = [np.array(a, float) for a in p]
+        tp = p if tp is None else [np.array(a, float) for a in tp]
+        keep = [i for i in range(len(p)) if np.linalg.norm(p[i] - p[i - 1]) > 1e-6]
+        if len(keep) < 3 or np.linalg.norm(face_normal([p[i] for i in keep])) < 1e-10:
+            return
+        self.faces.append(dict(p=[p[i] for i in keep], uv=[uv[i] for i in keep],
+                               tp=[tp[i] for i in keep], mat=mat, part=part, sel=tuple(sel)))
+
+    def tris(self):
+        return sum(len(f["p"]) - 2 for f in self.faces)
+
+
+def face_normal(p):
+    n = np.zeros(3)
+    for i in range(1, len(p) - 1):
+        n += np.cross(p[i] - p[0], p[i + 1] - p[0])
+    return n                        # length = 2 * area
+
+
+def ring(hx, hy, r, segs, off=0.0, mids=True, lsub=0):
+    """Rounded rectangle, counter-clockwise from (-hx, 0). Returns points and arc position."""
+    pts, u = [], []
+    arc = math.pi * r / 2
+    straight_x, straight_y = 2 * (hx - r), hy - r
+
+    def put(x, y, s):
+        pts.append((x, y))
+        u.append(s)
+
+    s = 0.0
+    if mids:
+        put(-hx - off, 0, 0)
+    s += straight_y
+    for c, (cx, cy, a0) in enumerate([(-hx + r, -hy + r, math.pi), (hx - r, -hy + r, 1.5 * math.pi),
+                                      (hx - r, hy - r, 0), (-hx + r, hy - r, 0.5 * math.pi)]):
+        for i in range(segs + 1):
+            a = a0 + math.pi / 2 * i / segs
+            put(cx + (r + off) * math.cos(a), cy + (r + off) * math.sin(a), s + arc * i / segs)
+        s += arc
+        if c in (0, 2):
+            x0, y0 = pts[-1]
+            for i in range(1, lsub + 1):
+                t = i / (lsub + 1)
+                put(x0 + (straight_x if c == 0 else -straight_x) * t, y0, s + straight_x * t)
+            s += straight_x
+        elif c == 1:
+            if mids:
+                put(hx + off, 0, s + straight_y)
+            s += 2 * straight_y
+    return pts, u, s + (straight_y if mids else 0)
+
+
+def lathe(mesh, profile, segs, uvf, mat, part, inward=False, shape=(HX, HY, CORNER), sel=()):
+    """Skin a profile of (offset, z, v) around the rounded rectangle."""
+    rings = [ring(*shape, segs, off) for off, _, _ in profile]
+    pts0, u, total = rings[0]
+    n = len(pts0)
+    for k in range(len(profile) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            u0, u1 = u[i], (total if j == 0 else u[j])
+            quad = [(*rings[k][0][i], profile[k][1]), (*rings[k][0][j], profile[k][1]),
+                    (*rings[k + 1][0][j], profile[k + 1][1]), (*rings[k + 1][0][i], profile[k + 1][1])]
+            half = 0 if (u0 + u1) / 2 < total / 2 else 1
+            v0, v1 = profile[k][2], profile[k + 1][2]
+            uv = [uvf(a - half * total / 2, b, half) for a, b in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+            if inward:
+                quad, uv = quad[::-1], uv[::-1]
+            mesh.add(quad, uv, mat, part, sel=sel)
+
+
+def cap(mesh, pts, z, uvf, mat, part, down=False, sel=()):
+    """Fill a ring that starts at (-hx, 0) and is symmetric about the X axis."""
+    n = len(pts)
+    a = pts[:n // 2 + 1]
+    b = [pts[0]] + pts[:n // 2 - 1:-1]
+    for i in range(n // 2):
+        poly = [a[i], a[i + 1], b[i + 1], b[i]]
+        if down:
+            poly = poly[::-1]
+        mesh.add([(*p, z) for p in poly], [uvf(*p) for p in poly], mat, part, sel=sel)
+
+
+# --- UV layouts (pixels, top-left origin, normalised at the end) ----------------------------
+def px(mat, x, y):
+    w, h = TEX_SIZE[mat]
+    return x / w, y / h
+
+
+def uv_wall(u, v, half):            # 2 px/mm, v is measured upwards from the bottom centre edge
+    return px(BODY, 14 + u * 2000, 10 + half * 258 + 246 - v * 2000)
+
+
+def uv_rim(u, v, half):
+    return px(BODY, 14 + u * 2000, 530 + half * 72 + 60 - v * 4000)
+
+
+def uv_bottom(x, y):
+    return px(BODY, 512 + x * 2000, 850 + y * 2000)
+
+
+def uv_label(x, y):
+    return px(LABEL, 512 + x * LABEL_PX, 256 - y * LABEL_PX)
+
+
+def uv_inner_wall(u, v, half):
+    return px(INNER, 10 + half * 506 + u * 1000, 600 + 120 - v * 1000)
+
+
+def uv_floor(x, y):
+    return px(INNER, 200 + x * 1000, 860 - y * 1000)
+
+
+def uv_packet_wall(variant):
+    def f(u, v, half):              # both halves side by side, 3 px/mm
+        return px(INNER, 12 + half * 400 + u * 3000, 8 + variant * 188 + 170 - v * 3000)
+    return f
+
+
+def uv_packet_cap(slot):
+    def f(x, y):
+        return px(INNER, 125 + slot * 240 + x * 3000, 478 - y * 3000)
+    return f
+
+
+# --- parts ----------------------------------------------------------------------------------
+def shell(mesh, detail):
+    segs = {0: 6, 1: 4, 2: 2, 3: 1}[detail]
+    wall = {
+        0: [(-7, 0), (-2, 1.6), (0, 6.5), (0, 113.2)],
+        1: [(-6, 0), (0, 5), (0, 113.2)],
+        2: [(-3, 0), (0, 3), (0, 113.2)],
+        3: [(0, 0), (0, 113.2)],
+    }[detail]
+    rim = {
+        0: [(0, 113.2), (2.1, 114.3), (2.6, 116.8), (2.1, 119.3), (0.9, 120), (-0.5, 119.5), (-1.6, 115.5)],
+        1: [(0, 113.2), (2.6, 115), (2.4, 119.6), (0, 119.8), (-1.6, 115.5)],
+        2: [(0, 113.2), (2.6, 115), (2.0, 120), (-1.6, 115.5)],
+        3: [(0, 113.2), (2.0, 115.5), (-1.6, 115.5)],
+    }[detail]
+
+    def with_v(profile):
+        out, v = [], 0.0
+        for i, (o, z) in enumerate(profile):
+            if i:
+                v += math.dist((o, z), profile[i - 1])
+            out.append((o * MM, z * MM, v * MM))
+        return out
+
+    wall, rim = with_v(wall), with_v(rim)
+    lathe(mesh, wall, segs, uv_wall, BODY, "wall", sel=("camo",))
+    lathe(mesh, rim, segs, uv_rim, BODY, "rim", sel=("camo",))
+    cap(mesh, ring(HX, HY, CORNER, segs, wall[0][0])[0], 0, uv_bottom, BODY, "bottom", down=True, sel=("camo",))
+    return segs
+
+
+def lower(mesh, caliber):
+    """Shorten the 120 mm tin to the height of the caliber. tp stays, so all share their textures."""
+    dz = HEIGHT - PACKING[caliber]["height"] * MM
+    for f in mesh.faces:
+        f["p"] = [p - (0, 0, dz) if p[2] > HEIGHT / 2 else p for p in f["p"]]
+
+
+def sealed_tin(detail=0, caliber="762x54"):
+    m = Mesh()
+    segs = shell(m, detail)
+    cap(m, ring(HX, HY, CORNER, segs, PANEL_OFF)[0], PANEL_Z, uv_label, LABEL, "lid", sel=("label",))
+    lower(m, caliber)
+    return m
+
+
+def pack_order(caliber):
+    """The packets in the order they are taken: top layer first, then along the tin. pack_1 is the first."""
+    return sorted(PACKING[caliber]["items"], key=lambda i: (-i[4], i[0], i[1]))
+
+
+def pack_points(caliber):
+    """Middle of the top of each packet, for the memory LOD."""
+    h = PACKING[caliber]["size"][2]
+    return {f"pack_{n + 1}": (i[0] * MM, i[1] * MM, FLOOR_Z + (i[4] + 1) * h * MM) for n, i in enumerate(pack_order(caliber))}
+
+
+def packets(mesh, detail, caliber):
+    """Every packet is a selection of its own, pack_1 to pack_N, so that they can be taken one by one."""
+    pack = PACKING[caliber]
+    assert len(pack["items"]) * pack["rounds"] == pack["total"], caliber
+    rnd, h = random.Random(7), pack["size"][2]
+    highest = max(i[4] for i in pack["items"])
+    for n, (x, y, sx, sy, layer) in enumerate(pack_order(caliber)):
+        up = rnd.uniform(0, 1.6) * MM if layer == highest else 0
+        packet(mesh, detail, ((x + rnd.uniform(-.3, .3)) * MM, (y + rnd.uniform(-.2, .2)) * MM, FLOOR_Z + layer * h * MM + up),
+               rnd.uniform(-.014, .014) + math.pi * rnd.randint(0, 1), pack["kind"],
+               [v * MM for v in (sx / 2, sy / 2, h)], f"pack_{n + 1}", look=rnd.randint(0, 1))
+
+
+def packet(mesh, detail, pos, turn, kind, size=None, sel=None, bottom=False, look=0):
+    """One packet. kind: see PACKING. look: which of the two painted tops it shows."""
+    lx, ly, lz = PACKET
+    hx, hy, h = (lx / 2, ly / 2, lz) if size is None else size
+    r = 2.5 * MM if detail < 1 or bottom else 0.6 * MM
+    prof = [(-1.5 * MM, 0), (0, 1.5 * MM), (0, h - 2 * MM), (-2 * MM, h)] if bottom else \
+        [(0, 0), (0, h - 2 * MM), (-2 * MM, h)] if detail < 1 else [(0, 0), (0, h)]
+    part = "packet%d" % kind
+    local = Mesh()
+    if detail >= 2 and not bottom:      # far away: a plain box
+        top, side = uv_packet_cap(kind + 2 * look), uv_packet_wall(kind)
+        q = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+        local.add([(*p, h) for p in q], [top(math.copysign(lx / 2.1, p[0]), math.copysign(ly / 2.1, p[1])) for p in q], INNER, part)
+        for i in range(4):
+            a, b = q[i], q[(i + 1) % 4]
+            local.add([(*a, 0), (*b, 0), (*b, h), (*a, h)],
+                      [side(u, v, 0) for u, v in ((.04, 0), (.09, 0), (.09, lz), (.04, lz))], INNER, part)
+        return place(mesh, local, turn, pos, sel, part)
+    _, _, total = ring(hx, hy, r, 1)
+    _, _, nominal_total = ring(lx / 2, ly / 2, 2.5 * MM, 1)
+    uvw = uv_packet_wall(kind)
+    lathe(local, [(o, z, min(z / h, 1) * lz) for o, z in prof], 1,
+          lambda u, v, half: uvw(u * nominal_total / total, v, half), INNER, part, shape=(hx, hy, r))
+    top, under = uv_packet_cap(kind + 2 * look), uv_packet_cap(kind + 2)
+    cap(local, ring(hx, hy, r, 1, prof[-1][0])[0], h,
+        lambda x, y: top(x * lx / 2 / hx, y * ly / 2 / hy), INNER, part)
+    if bottom:
+        cap(local, ring(hx, hy, r, 1, prof[0][0])[0], 0,
+            lambda x, y: under(x * lx / 2 / hx, y * ly / 2 / hy), INNER, part, down=True)
+    place(mesh, local, turn, pos, sel, part)
+
+
+def place(mesh, local, turn, pos, sel, part):
+    c, s = math.cos(turn), math.sin(turn)
+    for f in local.faces:
+        moved = [(c * p[0] - s * p[1] + pos[0], s * p[0] + c * p[1] + pos[1], p[2] + pos[2]) for p in f["p"]]
+        mesh.add(moved, f["uv"], INNER, part, tp=f["p"], sel=("camo",) if sel is None else (sel,))
+
+
+def open_tin(detail=0, caliber="762x54"):
+    """The lid is cut out along the rim and gone."""
+    m = Mesh()
+    segs = shell(m, detail)
+    nx = {0: 12, 1: 6, 2: 0, 3: 0}[detail]
+    outer, u, total = ring(HX, HY, CORNER, segs, PANEL_OFF, lsub=nx)
+    cut, _, _ = ring(HX, HY, CORNER, segs, PANEL_OFF - LIP, lsub=nx)
+    amp = .8 * MM if detail < 2 else 0
+    cut = [(x + amp * math.sin(x * 811 + y * 1370), y + amp * math.sin(x * 977 + y * 613 + 2)) for x, y in cut]
+    n = len(outer)
+    for i in range(n):
+        j = (i + 1) % n
+        u1 = total if j == 0 else u[j]
+        half = 0 if (u[i] + u1) / 2 < total / 2 else 1
+        uv = [uv_rim(a - half * total / 2, v * MM, half) for a, v in ((u[i], 12), (u1, 12), (u1, 14.5), (u[i], 14.5))]
+        poly = [(*outer[i], PANEL_Z), (*outer[j], PANEL_Z), (*cut[j], PANEL_Z - 1.2 * MM), (*cut[i], PANEL_Z - 1.2 * MM)]
+        for tri in ((0, 1, 2), (0, 2, 3)):
+            m.add([poly[k] for k in tri], [uv[k] for k in tri], BODY, "lip", sel=("camo",))
+    lathe(m, [(-4.2 * MM, 2 * MM, 0), (-1.2 * MM, 6.8 * MM, 5.6 * MM), (-1.2 * MM, PANEL_Z - .3 * MM, 114 * MM)],
+          segs, uv_inner_wall, INNER, "inside", inward=True, sel=("inner",))
+    cap(m, ring(HX, HY, CORNER, segs, -4.2 * MM)[0], 2 * MM, uv_floor, INNER, "inside", sel=("inner",))
+    lower(m, caliber)
+    packets(m, detail, caliber)
+    return m
+
+
+def single_packet(detail=0, caliber="762x54"):
+    m = Mesh()
+    lx, ly, lz = PACKING[caliber]["size"]
+    packet(m, detail, (0, 0, 0), 0, PACKING[caliber]["kind"], [v * MM for v in (lx / 2, ly / 2, lz)], bottom=True)
+    return m
+
+
+def prism(hx, hy, r, z0, z1, segs=1):
+    """Closed convex block for the geometry and shadow LODs of the tins."""
+    m = Mesh()
+    pts, _, _ = ring(hx, hy, r, segs, mids=False)
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        m.add([(*pts[i], z0), (*pts[j], z0), (*pts[j], z1), (*pts[i], z1)], [(0, 0)] * 4, "", "")
+    for i in range(1, n - 1):
+        m.add([(*pts[0], z1), (*pts[i], z1), (*pts[i + 1], z1)], [(0, 0)] * 3, "", "")
+        m.add([(*pts[0], z0), (*pts[i + 1], z0), (*pts[i], z0)], [(0, 0)] * 3, "", "")
+    return m
+
+
+def corner_normals(mesh, limit=45):
+    """Smooth normals per face corner, split where faces meet at more than the limit."""
+    fn = [face_normal(f["p"]) for f in mesh.faces]
+    unit = [n / (np.linalg.norm(n) or 1) for n in fn]
+    at = {}
+    for fi, f in enumerate(mesh.faces):
+        for p in f["p"]:
+            at.setdefault(tuple(np.round(p, 6)), []).append(fi)
+    c, out = math.cos(math.radians(limit)), []
+    for fi, f in enumerate(mesh.faces):
+        row = []
+        for p in f["p"]:
+            s = sum(fn[k] for k in at[tuple(np.round(p, 6))] if unit[k] @ unit[fi] > c)
+            row.append(s / np.linalg.norm(s))
+        out.append(row)
+    return out
