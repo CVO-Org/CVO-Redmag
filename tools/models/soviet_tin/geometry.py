@@ -276,7 +276,14 @@ def pack_order(caliber):
 
 def pack_points(caliber):
     """Middle of the top of each packet, for the memory LOD."""
-    h = PACKING[caliber]["size"][2] if PACKING[caliber]["kind"] < 2 else 17.7
+    if PACKING[caliber]["kind"] == 2:       # over those of the five cartridges that lie on top
+        out = {}
+        for n in range(0, len(ROUNDS), 5):
+            top = max(r[1] for r in ROUNDS[n:n + 5])
+            xs = [r[0] for r in ROUNDS[n:n + 5] if r[1] == top]
+            out[f"pack_{n // 5 + 1}"] = (sum(xs) / len(xs) * MM, 0, FLOOR_Z + (top * 17.7 + 21.8) * MM)
+        return out
+    h = PACKING[caliber]["size"][2]
     return {f"pack_{n + 1}": (i[0] * MM, i[1] * MM, FLOOR_Z + (i[5] if len(i) > 5 else (i[4] + 1) * h) * MM)
             for n, i in enumerate(pack_order(caliber))}
 
