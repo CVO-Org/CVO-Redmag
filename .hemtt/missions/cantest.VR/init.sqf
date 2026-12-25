@@ -9,6 +9,7 @@ private _calibers = ["556x45", "556x45_link", "762x51_link", "762x51_lr", "127x9
 private _origin = [2000, 2000, 0];
 cantest_cans = [];
 cantest_crates = [];
+cantest_missing = 0;
 
 // all sources of an object whose name starts with a prefix: "pack_" or "can_"
 cantest_fnc_parts = {
@@ -37,10 +38,11 @@ cantest_fnc_refill = {
     { _object animateSource [_x, 0, true] } forEach ([_object, _prefix] call cantest_fnc_parts);
 };
 
-// the latch goes first when opening and last when closing
+// the handle has to be down; the latch goes first when opening and last when closing
 cantest_fnc_lid = {
     params ["_can", "_open"];
     if (_open) then {
+        _can animateSource ["handle", 0];
         _can animateSource ["seal", 1, true];
         _can animateSource ["latch", 1];
         sleep 0.4;
@@ -57,7 +59,10 @@ cantest_fnc_place = {
     private _object = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
     _object setDir _dir;
     _object setPosATL _pos;
-    if (isNull _object) then { diag_log text format ["[cantest] FAILED: could not create %1", _class] };
+    if (isNull _object) then {
+        cantest_missing = cantest_missing + 1;
+        diag_log text format ["[cantest] FAILED: could not create %1", _class];
+    };
     _object
 };
 
@@ -119,7 +124,7 @@ player addAction ["<t color='#ffcc66'>All: open or close the crates</t>", {
 [] spawn {
     private _can = cantest_cans select 0;
     private _crate = cantest_crates select 0;
-    private _failed = 0;
+    private _failed = cantest_missing;
     private _check = {
         params ["_what", "_object", "_source", "_expected"];
         private _phase = _object animationSourcePhase _source;

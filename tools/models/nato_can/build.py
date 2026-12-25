@@ -225,11 +225,10 @@ def make_textures(part, parts):
 
 def convert(names):
     import winreg
-    try:
+    tool = os.environ.get("IMAGETOPAA")
+    if not tool:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Bohemia Interactive\ImageToPAA") as k:
             tool = winreg.QueryValueEx(k, "tool")[0]
-    except OSError:
-        tool = os.environ.get("IMAGETOPAA", r"D:\SteamLibrary\steamapps\common\Arma 3 Tools\ImageToPAA\ImageToPAA.exe")
     for f in names:
         out = os.path.join(DATA, f + ".paa")
         if os.path.exists(out):
@@ -365,6 +364,8 @@ def previews(sc, obs, part, parts):
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.exposure = 1.0             # makes up for GAIN
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    for k in ("filename", "date", "time", "render_time", "frame", "camera", "scene"):
+        setattr(sc.render, "use_stamp_" + k, False)         # else the PNGs hold the path of the .blend on this PC
     sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.62, .70, .80, 1)

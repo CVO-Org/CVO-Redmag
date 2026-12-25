@@ -217,7 +217,7 @@ def pack(caliber):
             c = mix(c, np.array([.36, .37, .27]), np.clip(scuff, 0, 1) * .5)
             spec[m], gloss[m] = .22, .42
         else:
-            base = BOARD[caliber]
+            base = BOARD.get(caliber, BOARD["9x19"])
             c = base * (.93 + .12 * fbm(P, 1.3, 521, 2) + .08 * fbm(P, 30, 523, 3))[..., None]
             c = mix(c, base * .78, smooth(.66, .80, fbm(P, .8, 525, 2)) * .45)
             c = mix(c, c * .80, smooth(.55, .78, fbm(P, 18, 527, 5)) * .6)
@@ -317,6 +317,6 @@ def crate(caliber, kg):
     edge = np.where(front, np.minimum(L / 2 - np.abs(X), np.minimum(Y, top - Y)), np.minimum(L / 2 - np.abs(X), W / 2 - np.abs(Y)))
     col = mix(col, col * .68, smooth(8, 0, edge) * smooth(.3, .6, fbm(P, 9, 55, 3)))
     # wires leave rust on the wood
-    for x in (-L / 6 * 2, L / 6 * 2):
+    for x in (-L / 2 + 13, -L / 6, L / 6, L / 2 - 13):
         col = mix(col, np.array([.36, .22, .12]), smooth(3.5, 0, np.abs(X - x)) * smooth(.4, .7, fbm(P, 12, 67, 3)) * .6)
     return col, t.normal_map(height, k), t.smdi(np.full(X.shape, .08), np.full(X.shape, .22))

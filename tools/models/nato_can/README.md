@@ -54,7 +54,10 @@ The options are those of the Soviet tins: `--no-textures`, `--no-previews`, `--t
 The build also writes `nato_can.blend` with a collection per caliber, which is not in the repo.
 
 **Another caliber:** add it to `PACKING` in `can.py`, its lettering to `LABELS` and `PACK_TEXT` in `paint.py`, its name to
-`addon_config.py`. The build stops when packs x rounds don't match the total, or when a pack doesn't fit into the can.
+`addon_config.py`. The build stops when packs x rounds don't match the total, or when a pack doesn't fit into the can (belts are not
+checked, and `belt` always makes the .50 belt of 100). The colour of a carton is in `BOARD`. The letters J, Q and Z are
+missing in the font in `paint.py`. The test mission has its own list of calibers in `.hemtt/missions/cantest.VR/init.sqf`,
+the `packs` picture its own list of places in `build.py`.
 
 ## Where the numbers come from
 
