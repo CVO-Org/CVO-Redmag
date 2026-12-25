@@ -3,6 +3,8 @@
 Run from the repo root after changing PACKING in geometry.py (needs numpy, not Blender):
     python tools/models/soviet_tin/addon_config.py
 """
+import re
+
 from geometry import PACKING
 
 NAMES = {
@@ -50,19 +52,25 @@ def main():
             text += cls(model, title, model, sources)
             units.append("cvo_redmag_" + model)
     with open("addons/ammo/CfgVehicles.hpp", "w", encoding="utf-8", newline="\n") as f:
-        f.write(text + "};\n")
-    # CfgPatches >> units
+        f.write(text + '#include "CfgVehicles_nato.hpp"\n};\n')
+    write_units(("cvo_redmag_soviet_", "cvo_redmag_round_packet_"), units)
+
+
+def write_units(prefixes, units):
+    """Puts the classes into CfgPatches >> units, in place of the old ones with these prefixes."""
     path = "addons/ammo/config.cpp"
     with open(path, encoding="utf-8", newline="") as f:
         s = f.read()
     nl = "\r\n" if "\r\n" in s else "\n"
     a = s.index("units[] = {")
     b = s.index("};", a)
-    s = s[:a] + "units[] = {" + nl + ("," + nl).join(f'            "{u}"' for u in units) + nl + "        " + s[b:]
+    others = [u for u in re.findall(r'"(\w+)"', s[a:b]) if not u.startswith(prefixes)]
+    s = s[:a] + "units[] = {" + nl + ("," + nl).join(f'            "{u}"' for u in sorted(others + units, key=lambda u: "_nato_" in u)) + nl + "        " + s[b:]
     if "CfgVehicles.hpp" not in s:
         s = s.replace('#include "CfgMagazines.hpp"', '#include "CfgMagazines.hpp"' + nl + '#include "CfgVehicles.hpp"')
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(s)
 
 
-main()
+if __name__ == "__main__":
+    main()

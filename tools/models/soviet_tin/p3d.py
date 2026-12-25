@@ -10,7 +10,7 @@ from geometry import corner_normals, face_normal
 SHADOW_VOLUME = 1.0e4
 GEOMETRY, MEMORY = 1.0e13, 1.0e15
 VIEW_GEOMETRY, FIRE_GEOMETRY = 6.0e15, 7.0e15
-MOVING = re.compile(r"lid|strap|tape|flap|shade|(tin|pack)_\d+")
+MOVING = re.compile(r"lid|strap|tape|flap|shade|latch|handle|seal|wire|(tin|can|pack)_\d+")
 
 
 def arma(v):
