@@ -158,15 +158,15 @@ FONT = {
 TRACK = 1.35
 
 
-def text_width(text, size):
-    return (sum(FONT[c][0] for c in text) + TRACK * (len(text) - 1)) * size / 6
+def text_width(text, size, font=FONT):
+    return (sum(font[c][0] for c in text) + TRACK * (len(text) - 1)) * size / 6
 
 
-def draw_text(mask, X, Y, text, x, y, size, weight=0.98):
+def draw_text(mask, X, Y, text, x, y, size, weight=0.98, font=FONT):
     """mask: coverage. X/Y: texel positions in mm. x, y: left end of the baseline. size: cap height in mm."""
     unit, half, aa = size / 6, weight * size / 12, 0.45
     for ch in text:
-        adv, lines, cuts = FONT[ch]
+        adv, lines, cuts = font[ch]
         gx, gy = X - x, Y - y
         box = (gx > -2 * unit) & (gx < (adv + 2) * unit) & (gy > -2 * unit) & (gy < 8.5 * unit)
         gx, gy = gx[box], gy[box]
@@ -253,9 +253,9 @@ PAINT_A, PAINT_B = np.array([.455, .385, .195]), np.array([.385, .300, .130])
 STEEL, RUST, DIRT = np.array([.56, .54, .49]), np.array([.30, .17, .085]), np.array([.27, .235, .175])
 
 
-def painted(P, wear, dirt, seed=0):
+def painted(P, wear, dirt, seed=0, paint=(PAINT_A, PAINT_B)):
     """Olive ochre lacquer. wear, dirt: 0..1 likelihood maps."""
-    col = mix(PAINT_A, PAINT_B, smooth(.3, .7, fbm(P, 90, 1 + seed, 3)))
+    col = mix(*paint, smooth(.3, .7, fbm(P, 90, 1 + seed, 3)))
     col = col * (0.93 + 0.14 * fbm(P, 9, 5 + seed, 4))[..., None]
     chips = smooth(.02, .07, wear - fbm(P, 5.5, 9 + seed, 4))
     ring_ = smooth(-.05, .03, wear - fbm(P, 5.5, 9 + seed, 4)) * (1 - chips)

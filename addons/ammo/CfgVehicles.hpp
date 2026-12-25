@@ -603,4 +603,5 @@ class CfgVehicles {
             class tin_2 { HIDE_SOURCE; };
         };
     };
+#include "CfgVehicles_nato.hpp"
 };

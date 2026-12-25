@@ -1,0 +1,8 @@
+// NATO ammo cans and wirebound crates, to look at the models and their animations.
+// Start it with:  hemtt launch default cantest
+// The profile binarizes and turns file patching off: animations need binarized models.
+
+onLoadName = "CVO Redmag - NATO Ammo Cans";
+author = "24th Chorni Voron";
+enableDebugConsole = 1;
+debriefing = 0;

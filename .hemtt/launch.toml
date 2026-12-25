@@ -30,3 +30,9 @@ workshop = [
 mission = "tintest.VR"
 binarize = true
 file_patching = false
+
+# The same for the NATO ammo cans: hemtt launch default cantest
+[cantest]
+mission = "cantest.VR"
+binarize = true
+file_patching = false
