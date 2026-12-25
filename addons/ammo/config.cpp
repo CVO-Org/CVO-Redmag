@@ -11,7 +11,40 @@ class CfgPatches {
         // Vanilla load-order addons, so magazine patches apply after vanilla config.
         requiredAddons[] = {"cvo_redmag_main", "cba_jr", "A3_Data_F_Decade_Loadorder", "A3_Data_F_Mod_Loadorder"};
 
-        units[] = {};
+        units[] = {
+            "cvo_redmag_soviet_tin_762x54",
+            "cvo_redmag_soviet_tin_open_762x54",
+            "cvo_redmag_round_packet_762x54",
+            "cvo_redmag_soviet_crate_762x54",
+            "cvo_redmag_soviet_tin_545x39",
+            "cvo_redmag_soviet_tin_open_545x39",
+            "cvo_redmag_round_packet_545x39",
+            "cvo_redmag_soviet_crate_545x39",
+            "cvo_redmag_soviet_tin_762x39",
+            "cvo_redmag_soviet_tin_open_762x39",
+            "cvo_redmag_round_packet_762x39",
+            "cvo_redmag_soviet_crate_762x39",
+            "cvo_redmag_soviet_tin_9x18",
+            "cvo_redmag_soviet_tin_open_9x18",
+            "cvo_redmag_round_packet_9x18",
+            "cvo_redmag_soviet_crate_9x18",
+            "cvo_redmag_soviet_tin_9x19",
+            "cvo_redmag_soviet_tin_open_9x19",
+            "cvo_redmag_round_packet_9x19",
+            "cvo_redmag_soviet_crate_9x19",
+            "cvo_redmag_soviet_tin_9x39",
+            "cvo_redmag_soviet_tin_open_9x39",
+            "cvo_redmag_round_packet_9x39",
+            "cvo_redmag_soviet_crate_9x39",
+            "cvo_redmag_soviet_tin_9x39_sp6",
+            "cvo_redmag_soviet_tin_open_9x39_sp6",
+            "cvo_redmag_round_packet_9x39_sp6",
+            "cvo_redmag_soviet_crate_9x39_sp6",
+            "cvo_redmag_soviet_tin_127x108",
+            "cvo_redmag_soviet_tin_open_127x108",
+            "cvo_redmag_round_packet_127x108",
+            "cvo_redmag_soviet_crate_127x108"
+        };
         weapons[] = {
             "cvo_redmag_empty_stanag30",
             "cvo_redmag_empty_stanag30_sand",
@@ -38,4 +71,5 @@ class CfgPatches {
 
 #include "CfgCVORedmag.hpp"
 #include "CfgMagazines.hpp"
+#include "CfgVehicles.hpp"
 #include "CfgWeapons.hpp"
