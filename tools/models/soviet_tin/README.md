@@ -22,9 +22,9 @@ Each model exists for `762x54`, `545x39`, `762x39`, `9x18`, `9x19`, `9x39`, `9x3
 | 9x19 | 1088 | 32 x 34, cardboard | 2176 |
 | 9x39 SP-5 | 520 | 52 x 10, cardboard | 1040 |
 | 9x39 SP-6 | 400 | 40 x 10, cardboard | 800 |
-| 12.7x108 | 85 | none, 17 x 5 loose cartridges | 170 |
+| 12.7x108 | 80 | none, 16 x 5 loose cartridges | 160 |
 
-12.7x108 lies loose in the tin, in five layers with sheets between them. There `pack_1` to `pack_17`
+12.7x108 lies loose in the tin, in five layers with sheets between them. There `pack_1` to `pack_16`
 each take five cartridges.
 
 `label_762x54_sniper_co.paa` and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R.
@@ -32,7 +32,8 @@ each take five cartridges.
 ## Taking a packet
 
 `pack_1` is the first to go: top layer first, then along the tin. The memory points `pack_1` to
-`pack_N` are on top of the packets. Each source needs an entry in the object's config:
+`pack_N` are on top of the packets. Each source needs an entry in the object's config. `addon_config.py` writes
+them to `addons/ammo/CfgVehicles.hpp`:
 
 ```cpp
 class AnimationSources {
@@ -51,6 +52,11 @@ _tin animateSource [format ["pack_%1", _taken], 1, true];
 ```
 
 Hide `strap` on the crate before opening `lid`.
+
+## Seeing it in the game
+
+`hemtt launch default tintest` opens a mission with every model and starts its preview. Use the scroll menu.
+Animations only work in binarized models, so that profile binarizes and turns file patching off.
 
 ## Closing a tin for transport
 
@@ -84,12 +90,15 @@ Needs Blender 5.3 and Arma 3 Tools (`IMAGETOPAA` overrides the path of `ImageToP
 python tools/models/check_p3d.py "addons/ammo/data/soviet_tin/*.p3d" --root cvo\cvo_redmag=.
 ```
 
-The build also writes `soviet_tin.blend` and the PNG textures in `png`. Neither is in the repo.
+The build also writes `soviet_tin.blend` and the PNG textures in `png`. Neither is in the repo. The Blender file has a
+collection per caliber with every model in its highest detail level, also in other stages (`preview_...`), and its textures
+inside. It is for looking and measuring: the game's models come from the scripts, changes in Blender don't reach them.
 
 After `--`: `--no-textures` and `--no-previews` skip a step; `--textures=0/4` and `--previews=0/3` do
 only a share, to run several side by side. `--only=tin_taped,tin_stages` renders just these pictures.
 
-**Another caliber:** add it to `PACKING` in `geometry.py` and its lettering to `LABELS` in `textures.py`.
+**Another caliber:** add it to `PACKING` in `geometry.py`, its lettering to `LABELS` in `textures.py` and its
+name to `addon_config.py`, which writes `addons/ammo/CfgVehicles.hpp`.
 The build stops when packets x rounds don't match the count on the label.
 
 ## Where the sizes come from
@@ -107,8 +116,9 @@ The build stops when packets x rounds don't match the count on the label.
   differently: Bulcomers has 60 boxes of 20.
 - **9x39:** the counts of 520 (SP-5) and 400 (SP-6) are on the tins in the photos. Boxes of 10 are mentioned by a
   [collector](https://forum.cartridgecollectors.org/t/9x39-sp5-and-sp6-with-boxes/7510); their size and layout are a guess.
-- **12.7x108:** 85 per tin from [Arcon](https://arconpartners.net/products/ammunition/small-caliber/12-7-x-108-mm-cartridge-with-bullet-type-tracer/).
-  Loose in rows with paper or cardboard between them is from the packaging guide; 5 layers of 17 is worked out from the cartridge.
+- **12.7x108:** 80 per tin as [Atlas](https://atlas-intbg.com/product/12-7-x-108-mm-cartridges/) has it;
+  [Arcon](https://arconpartners.net/products/ammunition/small-caliber/12-7-x-108-mm-cartridge-with-bullet-type-tracer/) says 85.
+  Loose in rows with paper or cardboard between them is from the packaging guide; 5 layers of 16 is worked out from the cartridge.
 - **Packet sizes** are worked out from the cartridges.
 - **Lettering** of 9x39 follows the photos. For 9x18, 9x19 and 12.7x108 no photo was available: it follows the pattern of
   the other tins.

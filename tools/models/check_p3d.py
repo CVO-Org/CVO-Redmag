@@ -156,6 +156,11 @@ def check(path, roots):
             elif volume > 0:
                 say("ERROR", f"{n}: inside out")
 
+        if n.startswith("shadow"):
+            quads = sum(1 for f in l["faces"] if len(f["verts"]) != 3)
+            if quads:
+                say("ERROR", f"{n}: {quads} faces are no triangles, the game draws a broken shadow")
+
         if solid and not n.startswith("shadow"):
             comps = sorted(s for s in on if re.fullmatch(r"(?i)component\d+", s))
             loose = sum(1 for p in l["points"] if not any(p["sel"].get(c) for c in comps))
@@ -212,6 +217,17 @@ def check(path, roots):
     flat = [b.lower() for b in inherited(skeletons, skeleton, "skeletonbones", []) or []]
     pairs = list(zip(flat[::2], flat[1::2]))
     order = bone_order(pairs)
+    parents = dict(pairs)
+
+    def root(b):
+        while parents.get(b):
+            b = parents[b]
+        return b
+    for n, l in lods:       # a face between two bones that don't hang together gets stretched when one of them moves
+        hold = [{root(k.lower()) for k, w in p["sel"].items() if w and k.lower() in parents} for p in l["points"]]
+        torn = sum(1 for f in l["faces"] if len({frozenset(hold[v[0]]) for v in f["verts"]}) > 1)
+        if torn:
+            say("ERROR", f"{n}: {torn} faces hang on different bones and get stretched by the animation")
     for b, p in pairs:
         if b not in order:
             say("ERROR", f"bone {b}: its parent {p} doesn't exist")

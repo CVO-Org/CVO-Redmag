@@ -1,4 +1,5 @@
 """Minimal writer for Arma's editable P3D format (MLOD)."""
+import re
 import struct
 
 import numpy as np
@@ -9,6 +10,7 @@ from geometry import corner_normals, face_normal
 SHADOW_VOLUME = 1.0e4
 GEOMETRY, MEMORY = 1.0e13, 1.0e15
 VIEW_GEOMETRY, FIRE_GEOMETRY = 6.0e15, 7.0e15
+MOVING = re.compile(r"lid|strap|tape|flap|shade|(tin|pack)_\d+")
 
 
 def arma(v):
@@ -33,10 +35,16 @@ def lod(resolution, mesh=None, materials=None, props=None, mass=None, component=
 
     polys = mesh.faces if mesh else []
     corner = corner_normals(mesh, 1 if all_sharp else 45) if mesh else []
+    if all_sharp:       # shadow volume: the game draws broken shadows from anything but triangles
+        cut = [(f, ns, (0, k, k + 1)) for f, ns in zip(polys, corner) for k in range(1, len(f["p"]) - 1)]
+        polys = [{**f, "p": [f["p"][i] for i in t], "uv": [f["uv"][i] for i in t]} for f, _, t in cut]
+        corner = [[ns[i] for i in t] for _, ns, t in cut]
     edges, count = {}, 0
     for f, ns in zip(polys, corner):
         assert len(f["p"]) in (3, 4)
-        ids = [point(p, f["sel"] if solid else ()) for p in f["p"]]
+        # parts that move on their own share no points, or one would drag the other along
+        own = f["sel"] if solid else tuple(s for s in f["sel"] if MOVING.fullmatch(s))
+        ids = [point(p, own) for p in f["p"]]
         faces += struct.pack("<I", len(ids))
         for k in range(4):
             if k < len(ids):

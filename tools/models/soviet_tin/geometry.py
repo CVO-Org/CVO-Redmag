@@ -37,7 +37,7 @@ def _grid(layer, middle=6):
 
 
 ROUND = 147                         # 12.7x108: length of a cartridge
-ROUNDS = [(18.6 * (i - 8), layer, 1 if (i + layer) % 2 else -1) for layer in range(4, -1, -1) for i in range(17)]
+ROUNDS = [(19.8 * (i - 7.5), layer, 1 if (i + layer) % 2 else -1) for layer in range(4, -1, -1) for i in range(16)]
 
 
 def _boxes(nx, ny, layers, px, py, sx, sy):
@@ -70,8 +70,8 @@ PACKING = {
         height=102, total=400, rounds=10, kind=1, size=(55.8, 55.8, 23), label="9x39_sp6", round_g=23.0,
         items=_boxes(5, 2, 4, 56, 80, 55.8, 55.8)),
     "127x108": dict(
-        height=102, total=85, rounds=5, kind=2, size=(109, 147, 21.8), label="127x108_b32", round_g=134.0,
-        items=[(ROUNDS[i][0], 0, 93, 147, ROUNDS[i][1]) for i in range(0, 85, 5)]),
+        height=102, total=80, rounds=5, kind=2, size=(109, 147, 21.8), label="127x108_b32", round_g=134.0,
+        items=[(ROUNDS[i][0], 0, 98, 147, ROUNDS[i][1]) for i in range(0, 80, 5)]),
 }
 TIN_KG = 1.5                        # with paper and knife
 
@@ -326,10 +326,13 @@ def loose(mesh, detail):
     for i, (x, layer, way) in enumerate(ROUNDS):
         sel = (f"pack_{i // 5 + 1}",)
         cartridge(mesh, detail, x + rnd.uniform(-.2, .2), FLOOR_Z / MM + 10.9 + layer * 17.7, way, sel)
-        if i % 17 == 16 and layer:          # the sheet below goes with the last cartridge on it
-            q, z = [(-158, -68), (158, -68), (158, 68), (-158, 68)], FLOOR_Z / MM + 10.9 + (layer - .5) * 17.7
-            uv = [side(*c, 0) for c in ((.005, .003), (.095, .003), (.095, .05), (.005, .05))]
-            mesh.add([(a * MM, b * MM, z * MM) for a, b in q], uv, INNER, "sheet", sel=sel)
+        if i % 16 == 15 and layer:          # the sheet below goes with the last cartridge on it
+            z = FLOOR_Z / MM + 10.9 + (layer - 1) * 17.7 + 11.2         # lies on the rims of the next layer
+            line = [(-158, 58), (-147, 74), (147, 74), (158, 58)]       # x, half width: corners cut off
+            for (x0, w0), (x1, w1) in zip(line, line[1:]):
+                q = [(x0, -w0), (x1, -w1), (x1, w1), (x0, w0)]
+                uv = [side(.005 + (a + 158) / 316 * .09, .003 + (b + 74) / 148 * .047, 0) for a, b in q]
+                mesh.add([(a * MM, b * MM, z * MM) for a, b in q], uv, INNER, "sheet", sel=sel)
 
 
 def packet(mesh, detail, pos, turn, kind, size=None, sel=None, bottom=False, look=0):

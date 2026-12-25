@@ -1,0 +1,8 @@
+// Soviet ammo tins and crates, to look at the models and their animations.
+// Start it with:  hemtt launch default tintest
+// The profile binarizes and turns file patching off: animations need binarized models.
+
+onLoadName = "CVO Redmag - Soviet Ammo Tins";
+author = "24th Chorni Voron";
+enableDebugConsole = 1;
+debriefing = 0;

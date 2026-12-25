@@ -353,9 +353,23 @@ def scene(save):
     obs["sniper"] = to_object("preview_label_sniper", g.sealed_tin(), mats["762x54_sniper"])
     obs["sniper"].location = (0, -.4, 0)
     if save:
+        # one collection per caliber, textures inside the file, colours visible right away
+        for cal in g.PACKING:
+            col = bpy.data.collections.new(cal)
+            sc.collection.children.link(col)
+            for key, ob in obs.items():
+                if key.endswith("_" + cal) and key.count("_") == cal.count("_") + 1:
+                    sc.collection.objects.unlink(ob)
+                    col.objects.link(ob)
+        for screen in bpy.data.screens:
+            for area in screen.areas:
+                if area.type == "VIEW_3D":
+                    area.spaces.active.shading.type = "MATERIAL"
         bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "soviet_tin.blend"), relative_remap=True)
+        path = os.path.join(HERE, "soviet_tin.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path, relative_remap=True)
         bpy.ops.file.make_paths_relative()
+        bpy.ops.file.pack_all()
         bpy.ops.wm.save_mainfile()
     return sc, obs
 
