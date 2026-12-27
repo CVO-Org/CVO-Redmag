@@ -16,16 +16,17 @@ import geometry as g  # noqa: E402
 from geometry import MM, Mesh  # noqa: E402
 
 CAN, SIDE, PACK = "can", "side", "pack"
-g.TEX_SIZE.update({CAN: (1024, 1024), SIDE: (1024, 512), PACK: (1024, 512)})
+g.TEX_SIZE.update({CAN: (1024, 1024), SIDE: (1024, 512), PACK: (1024, 512), g.CRATE: (2048, 1024)})
 SIDE_PX = 2.8                       # px per mm on the long sides
 
 # body: outer length, width, height up to the rim; lid: length, width, top. The rest follows from these.
 CANS = {
-    "m2a1": dict(size=(305.6, 154.8, 190.5), body=(286, 148, 178), lid=(292, 154.8, 183), kg=2.4, handle=(62, 34)),
-    "m19a1": dict(size=(298, 95, 178), body=(279, 89, 165.5), lid=(285, 95, 170.5), kg=1.7, handle=(58, 26)),
+    "m2a1": dict(size=(298.5, 152.4, 190.5), body=(282.6, 142.9, 179.8), lid=(290, 152.4, 184), kg=2.4),
+    "m19a1": dict(size=(298, 95, 178), body=(281, 86, 167.3), lid=(289, 95, 171.5), kg=1.7),
 }
 CORNER, WALL, FLOOR = 9, 1.6, 2
-OPEN, LATCH, HANDLE = 1.95, 2.55, 1.571     # angles in radians
+OPEN, LATCH, LOOP = 1.95, .9, .7    # angles in radians
+GRIP, PIVOT, REACH = 56, 78, 32     # handle: half length of the strap, where its loops hinge, their length
 
 
 def _boxes(nx, ny, layers, px, py, pz, z0=0.0):
@@ -38,7 +39,7 @@ def _belt():
     for i in range(100):
         row, k = divmod(i, 12)
         k = k if row % 2 == 0 else 11 - k
-        out.append((22.5 * (k - 5.5) + (5.6 if row % 2 else -5.6), row * 18.2))
+        out.append((22 * (k - 5.5) + (5.5 if row % 2 else -5.5), row * 18.2))
     return out[::-1]                # the loose end on top is taken first
 
 
@@ -53,23 +54,23 @@ BELT = _belt()
 #   round_g weight of one cartridge with its share of link or clip, in grams
 PACKING = {
     "556x45": dict(can="m2a1", crate=2, total=840, rounds=120, kind="bandoleer", size=(39, 136, 158), round_g=13.0,
-                   items=_boxes(7, 1, 1, 40.2, 0, 0)),
-    "556x45_link": dict(can="m2a1", crate=2, total=800, rounds=200, kind="plastic", size=(138, 69, 160), round_g=14.2,
-                        items=_boxes(2, 2, 1, 140.5, 71.5, 0)),
-    "762x51_link": dict(can="m19a1", crate=4, total=200, rounds=100, kind="belted", size=(134, 82, 152), round_g=28.0,
+                   items=_boxes(7, 1, 1, 39.9, 0, 0)),
+    "556x45_link": dict(can="m2a1", crate=2, total=800, rounds=200, kind="plastic", size=(137.5, 68, 160), round_g=14.2,
+                        items=_boxes(2, 2, 1, 139, 70, 0)),
+    "762x51_link": dict(can="m19a1", crate=4, total=200, rounds=100, kind="belted", size=(134, 81, 152), round_g=28.0,
                         items=_boxes(2, 1, 1, 137, 0, 0)),
     "762x51_lr": dict(can="m2a1", crate=2, total=460, rounds=20, kind="carton", size=(24.8, 122, 72.5), round_g=25.5,
                       items=_boxes(11, 1, 2, 25.3, 0, 72.9) + [(0, 0, 146, 2)]),
-    "127x99": dict(can="m2a1", crate=2, total=100, rounds=10, kind="belt", size=(225, 138.4, 21.8), round_g=130.0,
+    "127x99": dict(can="m2a1", crate=2, total=100, rounds=10, kind="belt", size=(220, 138.4, 21.8), round_g=130.0,
                    items=[(0, 0, BELT[i][1], 0) for i in range(0, 100, 10)]),
     "9x19": dict(can="m2a1", crate=2, total=1000, rounds=50, kind="carton", size=(66, 131, 33), round_g=12.0,
                  items=_boxes(4, 1, 5, 69, 0, 33.3)),
-    "12ga": dict(can="m2a1", crate=2, total=160, rounds=5, kind="carton", size=(22.6, 112, 66), round_g=45.0,
-                 items=[(x, y - 16, z, t) for x, y, z, t in _boxes(12, 1, 2, 23.3, 0, 66.3)]
-                 + [(x, 56.5, z, 1) for x in (-58, 58) for z in (0, 66.3)]
+    "12ga": dict(can="m2a1", crate=2, total=160, rounds=5, kind="carton", size=(22.6, 110, 66), round_g=45.0,
+                 items=[(x, y - 12.5, z, t) for x, y, z, t in _boxes(12, 1, 2, 23, 0, 66.3)]
+                 + [(x, 55.5, z, 1) for x in (-58, 58) for z in (0, 66.3)]
                  + [(69 * (i - 1.5), -12, 132.6, 2) for i in range(4)]),
-    "65x39": dict(can="m2a1", crate=2, total=720, rounds=30, kind="carton", size=(68.5, 68, 56), round_g=17.0,
-                  items=_boxes(4, 2, 3, 70, 70.5, 56.4)),
+    "65x39": dict(can="m2a1", crate=2, total=720, rounds=30, kind="carton", size=(67.5, 67, 56), round_g=17.0,
+                  items=_boxes(4, 2, 3, 69, 69, 56.4)),
 }
 
 
@@ -101,6 +102,8 @@ for _cal, _p in PACKING.items():        # everything has to fit
         for _x, _y, _z, _t in _p["items"]:
             _s = outer(_p["size"], _t)
             assert abs(_x) + _s[0] / 2 <= _hx and abs(_y) + _s[1] / 2 <= _hy and _z + _s[2] <= _hz, (_cal, _x, _y, _z)
+            _c = [max(0, abs(_x) + _s[0] / 2 - _hx - WALL + CORNER), max(0, abs(_y) + _s[1] / 2 + .8 - _hy - WALL + CORNER)]
+            assert _p["kind"] == "bandoleer" or math.hypot(*_c) < CORNER + (1.5 if _p["kind"] == "plastic" else 0), (_cal, "corner", _x, _y)    # rounded
             _b.append(((_x, _y, _z + _s[2] / 2), _s))
         for _i, (_c, _s) in enumerate(_b):
             for _d, _t in _b[:_i]:
@@ -218,67 +221,153 @@ def shell(mesh, detail, can, sel=("camo",), side=("label",)):
 
 
 def lid(mesh, detail, can, segs, sel, inner=True):
-    """Lid with its skirt, the carrying handle and the hook for the latch."""
+    """Flat lid. Its skirt runs down the long sides and around the corners; at the ends it is only a lip."""
     lx, ly, top = CANS[can]["lid"]
-    hx, hy, low = lx / 2, ly / 2, top - 12.5
+    hx, hy, low, lip = lx / 2, ly / 2, top - 24, top - 9
 
     def skirt(u, v, half):
-        return g.px(CAN, 8 + u * 2, 352 + half * 33 - v * 2)
-    prof = {0: [(0, low), (0, top - 2), (-.8, top - .5), (-2.6, top)], 1: [(0, low), (0, top - 1.5), (-1.8, top)]}.get(detail, [(0, low), (0, top)])
+        return g.px(CAN, 8 + u * 2, 352 + half * 33 - v * 1.25)
+
+    def ends_off(part):
+        """Leaves the deep part of the skirt away at both ends."""
+        for f in part.faces:
+            n = g.face_normal(f["p"])
+            if max(p[2] for p in f["p"]) > (lip + .1) * MM or abs(n[0]) < .8 * np.linalg.norm(n):
+                mesh.faces.append(f)
+    prof = {0: [(-3, low), (-2, low + 2), (-.8, lip), (0, top - 5), (0, top - 1.6), (-.6, top - .4), (-2, top)],
+            1: [(-3, low), (-.8, lip), (0, top - 1.5), (-1.5, top)]}.get(detail, [(-3, low), (0, lip), (0, top)])
     shape = (hx * MM, hy * MM, (CORNER + 3) * MM)
-    g.lathe(mesh, [(o * MM, z * MM, (z - low) * MM) for o, z in prof], segs, in_mm(skirt), CAN, "skirt", shape=shape, sel=sel)
+    part = Mesh()
+    g.lathe(part, [(o * MM, z * MM, (z - low) * MM) for o, z in prof], segs, in_mm(skirt), CAN, "skirt", shape=shape, sel=sel)
+    ends_off(part)
+    if detail < 2:                                      # close the cut in the corners, where the deep part ends
+        turn, r = {4: math.pi / 4, 3: math.pi / 6}.get(segs, 0), CORNER + 3
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                q = [(sx * (hx - r + (r + o) * math.cos(turn)), sy * (hy - r + (r + o) * math.sin(turn)), h)
+                     for o, h in ((-3, low), (-4, low), (-1.8, lip), (-.8, lip))]
+                q = q if normal(q)[0] * sx > 0 else q[::-1]
+                add(mesh, q, uv_metal(q, normal(q), 4), CAN, "metal", sel)
     g.cap(mesh, g.ring(*shape, segs, prof[-1][0] * MM)[0], top * MM, in_mm(uv_top), CAN, "top", sel=sel)
+    if detail < 2:                                      # two bumps near the latch
+        for y in (-ly * .29, ly * .29):
+            bump(mesh, hx - 30, y, top, 8.5, 2.2, 10 if detail < 1 else 6, sel)
     if inner:                                           # seen when it is open: turned-in edge, underside
-        z = top - 1.5
-        g.lathe(mesh, [(0, low * MM, 0), (-1.2 * MM, low * MM, 0), (-1.2 * MM, z * MM, 10 * MM)][::-1], segs, in_mm(skirt), CAN, "skirt", shape=shape, sel=sel)
+        z, part = top - 1.5, Mesh()
+        prof = [(-3, low), (-4, low), (-1.8, lip), (-1.2, z)]
+        g.lathe(part, [(o * MM, h * MM, max(0, h - low) * .4 * MM) for o, h in prof][::-1], segs, in_mm(skirt), CAN, "skirt", shape=shape, sel=sel)
+        ends_off(part)
         g.cap(mesh, g.ring(*shape, segs, -1.2 * MM)[0], z * MM, in_mm(uv_under), CAN, "under", down=True, sel=sel)
+
+
+def bump(mesh, x, y, z, r, h, n, sel):
+    """Low dome on the lid."""
+    rings = [[(x + q * math.cos(2 * math.pi * k / n), y + q * math.sin(2 * math.pi * k / n), z + e) for k in range(n)]
+             for q, e in ((r, 0), (r * .62, h * .72), (r * .25, h))]
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            q = [a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]]
+            add(mesh, q, [uv_top(p[0], p[1]) for p in q], CAN, "top", sel)
+    for k in range(1, n - 1):
+        q = [rings[-1][0], rings[-1][k], rings[-1][k + 1]]
+        add(mesh, q, [uv_top(p[0], p[1]) for p in q], CAN, "top", sel)
+
+
+def bar(mesh, x, prof, sel):
+    """A bar along X with a convex cross-section, given as (y, z), counter-clockwise as seen from +X."""
+    n = len(prof)
+    for i in range(n):
+        (y0, z0), (y1, z1) = prof[i], prof[(i + 1) % n]
+        q = [(x[0], y0, z0), (x[1], y0, z0), (x[1], y1, z1), (x[0], y1, z1)]
+        q = q if normal(q) @ np.array((0, z1 - z0, y0 - y1)) > 0 else q[::-1]
+        add(mesh, q, uv_metal(q, normal(q), i), CAN, "metal", sel)
+    for e in (0, 1):
+        for i in range(1, n - 1):
+            q = [(x[e], *prof[0]), (x[e], *prof[i]), (x[e], *prof[i + 1])]
+            q = q if e else q[::-1]
+            add(mesh, q, uv_metal(q, normal(q), 9), CAN, "metal", sel)
+
+
+def plate_half(can):
+    """Half width of the latch plate."""
+    return CANS[can]["body"][1] / 2 - 20
 
 
 def fittings(mesh, detail, can, sel, moving):
     """Handle, latch, hinge and seal. moving: the parts get their bones."""
-    bx, _, bz = (v / 2 if i < 2 else v for i, v in enumerate(CANS[can]["body"]))
-    lx, top = CANS[can]["lid"][0] / 2, CANS[can]["lid"][2]
-    px_, reach = CANS[can]["handle"]
+    bx, by, bz = (v / 2 if i < 2 else v for i, v in enumerate(CANS[can]["body"]))
+    lx, ly, top = CANS[can]["lid"][0] / 2, CANS[can]["lid"][1] / 2, CANS[can]["lid"][2]
     n = {0: 8, 1: 6, 2: 4, 3: 3}[detail]
     own = (lambda *b: (*sel, *b)) if moving else (lambda *b: sel)
 
-    # handle: two flat arms on ears and a round grip, lying on the lid
-    for s in (-1, 1):
-        x = sorted((s * px_, s * (px_ + 2)))
-        if detail < 2:
-            box(mesh, sorted((s * (px_ + 2.4), s * (px_ + 4.4))), (-7, 7), (top, top + 7), own("lid"), skip=("-z",))
-        if detail < 3:
-            box(mesh, x, (-5, reach), (top + 1, top + 6), own("handle"))
-    r, z = 3.6, CANS[can]["size"][2] - 3.6
-    tube(mesh, [(-px_ - 2, reach, z), (px_ + 2, reach, z)], r, n, own("handle"))
-    if detail > 2:                                      # far away only the grip is left
+    # handle: a thick strap along the middle of the lid, held by a wire loop and a clamp at each end
+    z = CANS[can]["size"][2]
+    bar(mesh, (-GRIP, GRIP), [(-9, top + 1.2), (9, top + 1.2), (9.5, z - 2.2), (6.5, z), (-6.5, z), (-9.5, z - 2.2)] if detail < 2 else
+        [(-9, top + 1.2), (9, top + 1.2), (9, z), (-9, z)], own("handle"))
+    if detail > 2:                                      # far away: strap, clamps and the latch. The game wants every bone up to the packs
+        for i, s in enumerate((-1, 1)):
+            q = [(s * (PIVOT - 12), -9, top + 3), (s * (PIVOT + 10), -9, top + 3), (s * (PIVOT + 10), 9, top + 3), (s * (PIVOT - 12), 9, top + 3)][::s]
+            add(mesh, q, uv_metal(q, (0, 0, 1), i), CAN, "metal", own(f"handle_{i + 1}"))
+        p = plate_half(can)
+        q = [(bx + 5, -p, bz - 105), (bx + 5, p, bz - 105), (bx + 5, p, bz - 20), (bx + 5, -p, bz - 20)]
+        add(mesh, q, uv_metal(q, (1, 0, 0), 5), CAN, "metal", own("latch"))
         return
+    for i, s in enumerate((-1, 1)):
+        if detail > 1:
+            q = [(s * (PIVOT - 26), -11, top + 3), (s * (PIVOT - 12), -11, top + 3), (s * (PIVOT - 12), 11, top + 3), (s * (PIVOT - 26), 11, top + 3)][::s]
+            add(mesh, q, uv_metal(q, (0, 0, 1), i), CAN, "metal", own(f"handle_{i + 1}"))
+        else:
+            a, b = s * PIVOT, s * (PIVOT - REACH)
+            tube(mesh, [(a, 0, top + 2.8), (a, -11.5, top + 2.8), (b, -11.5, top + 2.8), (b, 11.5, top + 2.8), (a, 11.5, top + 2.8), (a, .1, top + 2.8)], 1.7, n - 2, own(f"handle_{i + 1}"))
+            bar(mesh, sorted((s * (PIVOT + 9), s * (PIVOT + 15))), [(-8.5, top), (8.5, top), (8.5, top + 1.2), (-8.5, top + 1.2)], own("lid"))
+        bar(mesh, sorted((s * (PIVOT - 12), s * (PIVOT + 10))), [(-8.5, top), (8.5, top), (8.5, top + 4.4), (6.5, top + 5.6), (-6.5, top + 5.6), (-8.5, top + 4.4)], own("lid"))
 
-    # hinge at -X
+    # hinge at -X: a strip on the lid, one on the body, the knuckles between them
     if detail < 2:
-        for y in (-22, 22):
-            box(mesh, (-lx - 2.2, -lx), (y - 12, y + 12), (bz - 6, bz + 3), own("lid"), skip=("+x",))
-            box(mesh, (-lx - 2.2, -bx), (y - 8, y + 8), (bz - 34, bz - 12), sel, skip=("+x",))
-            tube(mesh, [(-lx - 2.4, y - 14, bz - 9), (-lx - 2.4, y + 14, bz - 9)], 2.2, n - 2, sel)
+        box(mesh, (-lx + 2, -lx + 24), (-ly + 8, ly - 8), (top, top + 1.2), own("lid"), skip=("-z",))
+        if detail < 1:
+            for k in range(5):
+                y = (k - 2) * (ly - 14) / 2
+                box(mesh, (-lx + 14, -lx + 17), (y - 1.5, y + 1.5), (top + 1.2, top + 1.8), own("lid"), skip=("-z",))
+        w = by - 10
+        box(mesh, (-bx - 1.4, -bx), (-w, w), (bz - 36, bz - 11), sel, skip=("+x",))
+        for k in range(5):
+            y0, y1 = -w + k * w * .4, -w + (k + 1) * w * .4 - 1.5
+            tube(mesh, [(-lx - 1.9, y0, bz - 9), (-lx - 1.9, y1, bz - 9)], 2.2, n - 2, own("lid") if k % 2 else sel)
+            box(mesh, (-lx - 1, -bx), (y0, y1), (bz - 11, bz - 8) if k % 2 == 0 else (bz - 8, bz - 3), own("lid") if k % 2 else sel)
 
-    # latch at +X: bracket on the body, lever with a turned-out tip, wire loop over the lid's hook
-    low = bz - 78
-    box(mesh, (bx, bx + 2), (-19, 19), (low - 14, low + 16), sel, skip=("-x",))
-    a = own("latch")
-    box(mesh, (bx + 4.5, bx + 6.5), (-15, 15), (low - 3, low + 52), a)
-    box(mesh, (bx + 6.5, bx + 11.5), (-15, 15), (low + 50, low + 52), a, skip=("-x",))
+    # front at +X: the latch hangs on the lid by two wires and hooks under a ridge on the body
+    p, a = plate_half(can), own("latch")
+    box(mesh, (bx, bx + 2.2), (-p, p), (bz - 35, bz - 15), sel, skip=("-x",))
+    q = [[(bx + 2.2, -p, bz - 18), (bx + 2.2, p, bz - 18), (bx + 6.3, p, bz - 27), (bx + 6.3, -p, bz - 27)],
+         [(bx + 6.3, -p, bz - 27), (bx + 6.3, p, bz - 27), (bx + 2.2, p, bz - 31), (bx + 2.2, -p, bz - 31)]]
+    for i, f in enumerate(q):
+        f = f if normal(f)[0] > 0 else f[::-1]
+        add(mesh, f, uv_metal(f, normal(f), i), CAN, "metal", sel)
+    for s in (-1, 1):                                   # its open ends
+        f = [(bx + 2.2, s * p, bz - 18), (bx + 6.3, s * p, bz - 27), (bx + 2.2, s * p, bz - 31)]
+        f = f if normal(f)[1] * s > 0 else f[::-1]
+        add(mesh, f, uv_metal(f, normal(f), 3), CAN, "metal", sel)
+    x, foot, t = (bx + 5, bx + 6.6), bz - 101, p * .62
+    box(mesh, x, (-p, p), (foot, bz - 36), a)
+    box(mesh, x, (-t, t), (foot - 9, foot), a, skip=("+z",))
     if detail < 2:
-        for y in (-17, 17):
-            box(mesh, (bx + 2, bx + 7), (y - 1, y + 1), (low - 5, low + 7), sel)
-        box(mesh, (lx, lx + 5), (-10, 10), (top - 6, top - 4), own("lid"), skip=("-x",))
-        box(mesh, (lx + 3.5, lx + 5), (-10, 10), (top - 4, top - 1), own("lid"))
-        w, x0, x1 = 12.5, bx + 7.6, lx + 2
-        tube(mesh, [(x0, -w, low + 14), (x0, -w, top - 9), (x1, -w, top - 2.4), (x1, w, top - 2.4), (x0, w, top - 9), (x0, w, low + 14)],
-             1.5, n - 2, a)
-    if moving and detail < 2:                           # wire and lead seal through the latch
+        for s in (-1, 1):
+            box(mesh, (bx + 1, bx + 5), sorted((s * p, s * (p - 1.5))), (foot + 6, bz - 40), a, skip=("+x",))
+            tube(mesh, [(lx - 5, s * (p - 5), top - 9.5), (lx - 2, s * (p + 3.5), top - 9.5), (bx + 5.5, s * (p + 3.5), bz - 24), (bx + 5.5, s * (p + 3.5), bz - 60),
+                        (bx + 3.5, s * (p - 2), bz - 64)], 1.8, n - 2, a)
+        hole = [(bx + 6.8, 6 * math.cos(k * math.pi / 4), bz - 68 + 5 * math.sin(k * math.pi / 4)) for k in range(8)]
+        add(mesh, hole[:4] + [], [uv_floor(k, k % 2) for k in range(4)], CAN, "metal", a)
+        add(mesh, [hole[0], hole[3], hole[4], hole[7]], [uv_floor(k, k % 2) for k in range(4)], CAN, "metal", a)
+        add(mesh, hole[4:], [uv_floor(k, k % 2) for k in range(4)], CAN, "metal", a)
+        # wire loop on the body for carrying it upright
+        low = bz - 139
+        tube(mesh, [(bx + 1.9, -t - 4, foot + 12), (bx + 1.9, -t - 4, foot - 4), (bx + 4, -t - 3, low), (bx + 4, t + 3, low), (bx + 1.9, t + 4, foot - 4), (bx + 1.9, t + 4, foot + 12)],
+             1.9, n - 2, sel)
+    if moving and detail < 2:                           # wire and lead seal between plate and loop
         s = ("camo", "seal")
-        tube(mesh, [(bx + 7, 15, low + 40), (bx + 10, 19, low + 34), (bx + 9, 20, low + 22), (bx + 5, 18, low + 12)], .7, 3, s)
-        box(mesh, (bx + 7.5, bx + 10.5), (15.5, 24.5), (low + 14, low + 23), s, part="lead")
+        tube(mesh, [(bx + 6.6, t - 6, foot - 6), (bx + 9, t - 2, foot - 14), (bx + 7, t, foot - 24), (bx + 4, t - 4, low - 1)], .7, 3, s)
+        box(mesh, (bx + 5.5, bx + 8.5), (t - 5, t + 4), (foot - 29, foot - 20), s, part="lead")
 
 
 def lining(mesh, can, segs):
@@ -494,7 +583,7 @@ def single(caliber, detail=0, bottom=True, seed=1):
         return m
     if kind == "belt":
         for i in range(10):
-            cartridge(m, detail, 22.5 * (i - 4.5), 10.75, i % 5 == 4, 1 if i < 9 else 0, True, ())
+            cartridge(m, detail, 22 * (i - 4.5), 10.75, i % 5 == 4, 1 if i < 9 else 0, True, ())
         return m
     m = carton(size, detail, bottom)
     if kind == "belted":
@@ -551,19 +640,23 @@ def closed(kind, detail):
 
 
 def turns(caliber):
-    """Moving parts: bone, first and second point of its axis, angle in radians. Same direction for all."""
+    """Moving parts: bone, first and second point of its axis, angle in radians. Same direction for all.
+    The strap of the handle doesn't turn, it is lifted from the first point to the second: angle None."""
     k = CANS[PACKING[caliber]["can"]]
-    bx, bz, top = k["body"][0] / 2, k["body"][2], k["lid"][2]
-    return {"lid": ((-k["lid"][0] / 2 - 2.4, 50, bz - 9), (-k["lid"][0] / 2 - 2.4, -50, bz - 9), OPEN),
-            "latch": ((bx + 4.5, -20, bz - 78), (bx + 4.5, 20, bz - 78), LATCH),
-            "handle": ((-60, 0, top + 3.5), (60, 0, top + 3.5), HANDLE)}
+    bz, (lx, _, top) = k["body"][2], k["lid"]
+    lx, z = lx / 2, top + 2.8
+    return {"lid": ((-lx - 1.9, 50, bz - 9), (-lx - 1.9, -50, bz - 9), OPEN),
+            "latch": ((lx - 3, 50, top - 9.5), (lx - 3, -50, top - 9.5), LATCH),
+            "handle": ((0, 0, z), (0, 0, z + REACH * math.sin(LOOP)), None),
+            "handle_1": ((-PIVOT, 12, z), (-PIVOT, -12, z), LOOP),
+            "handle_2": ((PIVOT, -12, z), (PIVOT, 12, z), LOOP)}
 
 
 def points(caliber):
     p, k = PACKING[caliber], CANS[PACKING[caliber]["can"]]
-    lx, ly, lz = k["size"]
-    out = {"action": (0, 0, lz), "lid": (0, 0, k["lid"][2]), "latch": (k["body"][0] / 2 + 6, 0, k["body"][2] - 50),
-           "handle": (0, k["handle"][1], lz - 4), "seal": (k["body"][0] / 2 + 9, 20, k["body"][2] - 60)}
+    lz, x, z = k["size"][2], k["body"][0] / 2, k["body"][2]
+    out = {"action": (0, 0, lz), "lid": (0, 0, k["lid"][2]), "latch": (x + 6, 0, z - 68),
+           "handle": (0, 0, lz - 3), "handle_1": (-PIVOT, 0, lz - 3), "handle_2": (PIVOT, 0, lz - 3), "seal": (x + 7, plate_half(p["can"]) * .62, z - 125)}
     for b, (a, e, _) in turns(caliber).items():
         out[b + "_axis"], out[b + "_axis_end"] = a, e
     for i, (x, y, z, turn) in enumerate(order(caliber)):
@@ -607,7 +700,8 @@ def rotate(p, a, b, angle):
 
 
 def pose(mesh, moves, hide=()):
-    """The model as the animations would show it. moves: (selections, axis start, axis end, angle), children first."""
+    """The model as the animations would show it. moves: (selections, axis start, axis end, angle), children first.
+    A tuple (share,) instead of the angle moves that share of the way from start to end."""
     out = Mesh()
     for f in mesh.faces:
         if set(hide) & set(f["sel"]):
@@ -615,12 +709,14 @@ def pose(mesh, moves, hide=()):
         f = dict(f)
         for sels, a, b, angle in moves:
             if set(sels) & set(f["sel"]):
-                f["p"] = [rotate(p, np.array(a) * MM, np.array(b) * MM, angle) for p in f["p"]]
+                a_, b_ = np.array(a) * MM, np.array(b) * MM
+                f["p"] = [p + (b_ - a_) * angle[0] for p in f["p"]] if isinstance(angle, tuple) else [rotate(p, a_, b_, angle) for p in f["p"]]
         out.faces.append(f)
     return out
 
 
 def opened(mesh, caliber, lid_=1.0, latch=1.0, handle=0.0, hide=("seal",)):
     t = turns(caliber)
-    return pose(mesh, [(("handle",), *t["handle"][:2], t["handle"][2] * handle), (("latch",), *t["latch"][:2], t["latch"][2] * latch),
-                       (("lid", "handle"), *t["lid"][:2], t["lid"][2] * lid_)], hide)
+    moves = [((b,), *t[b][:2], (share,) if t[b][2] is None else t[b][2] * share)
+             for b, share in (("handle", handle), ("handle_1", handle), ("handle_2", handle), ("latch", latch))]
+    return pose(mesh, moves + [(("lid", "handle", "handle_1", "handle_2", "latch"), *t["lid"][:2], t["lid"][2] * lid_)], hide)

@@ -8,7 +8,7 @@ Change the scripts and run them again, don't edit the output.
 |-------|------|------|------|
 | `nato_can_<caliber>` | M2A1 or M19A1 can with its contents, closed and latched when every source is 0 | `camo`, `label` | `lid`, `latch`, `handle`: 1 = open, released, upright. `pack_1` to `pack_N`: 1 = taken. `seal`: 1 = gone |
 | `nato_pack_<caliber>` | What is taken out | `camo` | |
-| `nato_crate_<caliber>` | Wirebound box with closed cans | `camo`, `camo_label`, `can`, `can_label` | `lid`: 1 = open. `can_1` to `can_N`, `wire`: 1 = hidden |
+| `nato_crate_<caliber>` | Wirebound box with closed cans | `camo`, `camo_label`, `can`, `can_label` | `lid`, `front`: 1 = open, folded down. `can_1` to `can_N`, `wire`: 1 = hidden |
 
 | Caliber | Can | Contents | Rounds per can | Cans per crate | Rounds per crate |
 |---------|-----|----------|------|------|------|
@@ -33,7 +33,8 @@ _can animateSource ["lid", 1];              // a moment later
 _can animateSource ["pack_1", 1, true];     // take the first pack
 ```
 
-Put the handle down (`handle` = 0) before opening. Hide `wire` on the crate before opening its `lid`. The effect is
+The latch hangs on the lid and moves with it. Put the handle down (`handle` = 0) before opening. Hide `wire` on the crate
+before opening its `lid` and `front`. The effect is
 global: run it on one machine only. The classes with these sources are in `addons/ammo/CfgVehicles_nato.hpp`.
 
 ## Seeing it in the game
@@ -55,17 +56,19 @@ The build also writes `nato_can.blend` with a collection per caliber, which is n
 
 **Another caliber:** add it to `PACKING` in `can.py`, its lettering to `LABELS` and `PACK_TEXT` in `paint.py`, its name to
 `addon_config.py`. The build stops when packs x rounds don't match the total, or when a pack doesn't fit into the can (belts are not
-checked, and `belt` always makes the .50 belt of 100). The colour of a carton is in `BOARD`. The letters J, Q and Z are
-missing in the font in `paint.py`. The test mission has its own list of calibers in `.hemtt/missions/cantest.VR/init.sqf`,
+checked, and `belt` always makes the .50 belt of 100). The colour of a carton is in `BOARD`. In a label
+`@` stands for the NATO sign. The letters J, Q and Z are missing in the font in `paint.py`. The test mission has its own list of calibers in `.hemtt/missions/cantest.VR/init.sqf`,
 the `packs` picture its own list of places in `build.py`.
 
 ## Where the numbers come from
 
-- **M2A1, 305.6 x 154.8 x 190.5 mm:** [Olive-Drab](https://olive-drab.com/od_firearms_ammo_cans_50cal_m2a1.php).
+- **M2A1, 298.5 x 152.4 x 190.5 mm, inside 279.4 x 139.7 x 177.8 mm:** sizes and photos by SkippieDippie in
+  [pull request 18](https://github.com/CVO-Org/CVO-Redmag/pull/18). Shape of can and crate, the way latch, handle and
+  crate open, and the layout of the lettering follow these photos.
   **M19A1, 298 x 95 x 178 mm:** [AmmoMan](https://www.ammoman.com/blog/ammo-can-dimensions/); others differ by a few mm.
 - **Crate for two M2A1:** the Army handbook [TM 43-0001-27](https://www.bulletpicker.com/pdf/TM-43-0001-27.pdf) gives
-  14.5 x 12.75 x 8 3/8 inches for 12 gauge. The model is 368 x 325 x 213 mm and used for every M2A1.
-  The crate for four M19A1 (360 x 395 x 200 mm) is worked out from the cans.
+  14.5 x 12.75 x 8 3/8 inches for 12 gauge. The model is 368 x 324 x 212 mm and used for every M2A1.
+  The crate for four M19A1 (443 x 324 x 200 mm) is worked out from the cans.
 - **9 mm** (50 per carton, 20 cartons, two cans per crate) and **12 gauge** (160 per can, two cans per crate): that handbook.
   Its 9 mm entry is for another load than M882.
 - **5.56 mm:** 840 per can in [bandoleers](https://olive-drab.com/od_firearms_ammo_556mm.php);
@@ -77,8 +80,8 @@ the `packs` picture its own list of places in `build.py`.
 - **.50 BMG:** [100 linked per can, 200 per crate](https://www.udcusa.com/small-caliber-products/project-one-f5w4d-w7bpf);
   cartridge length 138.4 mm from the handbook.
 - **6.5x39** is made up, as the round is in the game.
-- **Guesses:** the size and layout of all cartons, bandoleers and boxes, the cartons of 5 for 12 gauge, empty weights,
-  and the wording of the lettering. No photo was at hand to compare with.
+- **Guesses:** the size and layout of all cartons, bandoleers and boxes, the cartons of 5 for 12 gauge, empty weights, and
+  the lettering for everything but 5.56 mm on clips. The M19A1 has the fittings of the M2A1, only narrower.
 
 ## Licence
 

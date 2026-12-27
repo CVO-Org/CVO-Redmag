@@ -54,6 +54,12 @@ cantest_fnc_lid = {
     };
 };
 
+// the front of the crate folds down together with the lid
+cantest_fnc_crate = {
+    params ["_crate", "_to"];
+    { _crate animateSource [_x, _to] } forEach ["lid", "front"];
+};
+
 cantest_fnc_place = {
     params ["_class", "_pos", "_dir"];
     private _object = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
@@ -93,13 +99,13 @@ cantest_fnc_action = {
     cantest_crates pushBack _crate;
     [_crate, "Untwist the wires", { (_this select 0) animateSource ["wire", 1, true] },
         "_target animationSourcePhase 'wire' < 0.5"] call cantest_fnc_action;
-    [_crate, "Open the crate", { (_this select 0) animateSource ["lid", 1] },
+    [_crate, "Open the crate", { [_this select 0, 1] call cantest_fnc_crate },
         "_target animationSourcePhase 'wire' > 0.5 && { _target animationSourcePhase 'lid' < 0.1 }"] call cantest_fnc_action;
     [_crate, "Take a can", { [_this select 0, "can_"] call cantest_fnc_take },
         "_target animationSourcePhase 'lid' > 0.9 && { [_target, 'can_'] call cantest_fnc_next != '' }"] call cantest_fnc_action;
     [_crate, "Put the cans back", { [_this select 0, "can_"] call cantest_fnc_refill },
         "_target animationSourcePhase 'lid' > 0.9 && { _target animationSourcePhase 'can_1' > 0.5 }"] call cantest_fnc_action;
-    [_crate, "Close the crate", { (_this select 0) animateSource ["lid", 0] },
+    [_crate, "Close the crate", { [_this select 0, 0] call cantest_fnc_crate },
         "_target animationSourcePhase 'lid' > 0.9"] call cantest_fnc_action;
 
     ["cvo_redmag_nato_pack_" + _x, _origin vectorAdd [_x0, 3, 0], 0] call cantest_fnc_place;
@@ -117,7 +123,7 @@ player addAction ["<t color='#ffcc66'>All: close the cans</t>", { { [_x, false] 
 player addAction ["<t color='#ffcc66'>All: take a pack</t>", { { [_x, "pack_"] call cantest_fnc_take } forEach cantest_cans }, nil, 0.3, false, false];
 player addAction ["<t color='#ffcc66'>All: open or close the crates</t>", {
     private _to = parseNumber (cantest_crates select 0 animationSourcePhase "lid" < 0.5);
-    { _x animateSource ["wire", 1, true]; _x animateSource ["lid", _to] } forEach cantest_crates;
+    { _x animateSource ["wire", 1, true]; [_x, _to] call cantest_fnc_crate } forEach cantest_crates;
 }, nil, 0.2, false, false];
 
 // one round through every stage with the first can and crate, checked on the way
@@ -161,9 +167,10 @@ player addAction ["<t color='#ffcc66'>All: open or close the crates</t>", {
 
     _crate animateSource ["wire", 1, true];
     sleep 1;
-    _crate animateSource ["lid", 1];
+    [_crate, 1] call cantest_fnc_crate;
     sleep 2.5;
     ["crate open", _crate, "lid", 1] call _check;
+    ["crate front down", _crate, "front", 1] call _check;
     [_crate, "can_"] call cantest_fnc_take;
     sleep 1;
     ["can taken", _crate, "can_1", 1] call _check;

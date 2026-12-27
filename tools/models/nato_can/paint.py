@@ -9,7 +9,7 @@ import wirebound as w
 from geometry import CRATE, MM, TEX_SIZE
 from textures import fbm, mix, smooth
 
-OLIVE = np.array([.300, .315, .190]), np.array([.255, .272, .160])
+OLIVE = np.array([.282, .300, .200]), np.array([.238, .256, .168])
 YELLOW, BLACK, WHITE = np.array([.80, .62, .13]), np.array([.07, .068, .06]), np.array([.80, .79, .72])
 
 # --- plain block letters: the digits are those of the stencil without the bridges
@@ -38,19 +38,21 @@ _L = {
     "X": (3, [[(0, 0), (3, 6)], [(0, 6), (3, 0)]]),
     "Y": (3, [[(0, 6), (1.5, 3), (3, 6)], [(1.5, 3), (1.5, 0)]]),
     "/": (2, [[(0, 0), (2, 6)]]),
+    ",": (.6, [[(.4, .2), (0, -1.1)]]),
+    "@": (4.4, []),                 # room for the NATO sign, see lines()
 }
 FONT = {**{k: (v[0], v[1], []) for k, v in t.FONT.items() if ord(k) < 128}, **{k: (*v, []) for k, v in _L.items()}}
 
-# cans: lines with their letter height in mm;  pack: lines on a pack;  look: colour of cartons and print
+# cans: the four lines on both long sides, @ stands for the NATO sign;  pack: lines on a pack;  look: colour of cartons and print
 LABELS = {
-    "556x45": (("840 CARTRIDGES", 15), ("5.56MM BALL M855", 15), ("10-RD CLIPS  BANDOLEERS", 10), ("LOT RM-94K012-003", 12)),
-    "556x45_link": (("800 CARTRIDGES", 15), ("5.56MM LINKED M27", 15), ("4 BALL M855  1 TRACER M856", 10), ("LOT RM-96C007-011", 12)),
-    "762x51_link": (("200 CARTRIDGES", 15), ("7.62MM LINKED M13", 15), ("4 BALL M80  1 TRACER M62", 10), ("LOT RM-89F021-007", 12)),
-    "762x51_lr": (("460 CARTRIDGES", 15), ("7.62MM M118", 15), ("SPECIAL BALL  LONG RANGE", 10), ("LOT RM-03H002-001", 12)),
-    "127x99": (("100 CARTRIDGES", 15), ("CAL .50 LINKED M9", 15), ("4 BALL M33  1 TRACER M17", 10), ("LOT RM-91B034-002", 12)),
-    "9x19": (("1000 CARTRIDGES", 15), ("9MM BALL M882", 15), ("50-RD CARTONS", 10), ("LOT RM-98D015-004", 12)),
-    "12ga": (("160 SHELLS", 15), ("12 GAGE  00 BUCK", 15), ("5-RD CARTONS", 10), ("LOT RM-01K003-002", 12)),
-    "65x39": (("720 CARTRIDGES", 15), ("6.5X39MM BALL", 15), ("30-RD CARTONS", 10), ("LOT RM-35A018-006", 12)),
+    "556x45": ("840 CRTG 5.56MM", "BALL @ M855", "10 ROUND CLIPS", "RM-94K012-003"),
+    "556x45_link": ("800 CRTG 5.56MM", "4 M855 @ 1 M856", "LINKED M27", "RM-96C007-011"),
+    "762x51_link": ("200 CRTG 7.62MM", "4 M80 @ 1 M62", "LINKED M13", "RM-89F021-007"),
+    "762x51_lr": ("460 CRTG 7.62MM", "M118 @ LR", "20 ROUND CARTONS", "RM-03H002-001"),
+    "127x99": ("100 CRTG CAL .50", "4 M33 @ 1 M17", "LINKED M9", "RM-91B034-002"),
+    "9x19": ("1000 CRTG 9MM", "BALL @ M882", "50 ROUND CARTONS", "RM-98D015-004"),
+    "12ga": ("160 SHELLS 12 GAGE", "00 BUCK", "5 ROUND CARTONS", "RM-01K003-002"),
+    "65x39": ("720 CRTG 6.5X39MM", "BALL", "30 ROUND CARTONS", "RM-35A018-006"),
 }
 PACK_TEXT = {
     "556x45": ("120 CARTRIDGES", "5.56MM BALL M855", "10-RD CLIPS", "RM-94K012-003"),
@@ -65,49 +67,48 @@ BOARD = {"762x51_lr": np.array([.74, .72, .65]), "9x19": np.array([.62, .50, .35
          "65x39": np.array([.50, .47, .34]), "762x51_link": np.array([.55, .44, .30])}
 
 
-def lines(mask, X, Y, rows, x, y, width, gap=1.55, centre=False):
+def lines(mask, X, Y, rows, x, y, width, gap=1.55, centre=False, weight=.92):
     """Rows of text from the top down, squeezed until they are no wider than width. rows: (text, size)."""
     for text, size in rows:
         size = min(size, size * width / t.text_width(text, size, FONT))
         y -= size
-        t.draw_text(mask, X, Y, text, x - (t.text_width(text, size, FONT) / 2 if centre else 0), y, size, .92, FONT)
+        left = x - (t.text_width(text, size, FONT) / 2 if centre else 0)
+        t.draw_text(mask, X, Y, text, left, y, size, weight, FONT)
+        if "@" in text:
+            before = text.split("@")[0]
+            nato(mask, X, Y, left + t.text_width(before, size, FONT) + (t.TRACK + 2.2) * size / 6, y + size / 2, size * .52)
         y -= size * (gap - 1)
 
 
 def nato(mask, X, Y, x, y, r):
     """The sign for interchangeable NATO ammunition: a cross in a circle."""
-    d, k = np.hypot(X - x, Y - y), r * .16
-    m = smooth(k + .4, k - .4, np.abs(d - r))
-    m = np.maximum(m, (d < r) * np.maximum(smooth(k + .4, k - .4, np.abs(X - x)), smooth(k + .4, k - .4, np.abs(Y - y))))
+    d, k, a = np.hypot(X - x, Y - y), r * .15, min(.4, r * .06)
+    m = smooth(k + a, k - a, np.abs(d - r))
+    m = np.maximum(m, (d < r) * np.maximum(smooth(k + a, k - a, np.abs(X - x)), smooth(k + a, k - a, np.abs(Y - y))))
     np.maximum(mask, m, out=mask)
 
 
 def can_side(caliber):
-    """Long side with the yellow print. Both sides of the can show it."""
+    """Plain long side with the yellow print. Both sides of the can show it."""
     k = n.CANS[n.PACKING[caliber]["can"]]
     bx, by, bz = k["body"]
     tw, th = TEX_SIZE[n.SIDE]
     X, Z = np.meshgrid((np.arange(tw) + .5 - 512) / n.SIDE_PX, (506 - np.arange(th) - .5) / n.SIDE_PX)
     P = np.stack([X * MM, np.full(X.shape, -by / 2 * MM), Z * MM], -1)
     dx, edge = bx / 2 - np.abs(X), np.minimum(bx / 2 - np.abs(X), np.minimum(Z, bz - Z))
-    # raised panel pressed into the side
-    panel = np.minimum(bx / 2 - 20 - np.abs(X), np.minimum(Z - 14, bz - 22 - Z))
-    rim = smooth(3.0, .5, np.abs(panel))
-    wear = .17 + .17 * smooth(7, 0, Z) + .13 * smooth(10, 2, dx) + .10 * rim
-    dirt = .26 + .55 * smooth(38, 0, Z) + .25 * smooth(5, 0, np.abs(panel + 2))
+    wear = .15 + .17 * smooth(7, 0, Z) + .13 * smooth(10, 2, dx)
+    dirt = .24 + .55 * smooth(38, 0, Z)
     streaks = fbm(np.stack([P[..., 0], P[..., 1], P[..., 2] * .06], -1), 7, 71, 3)
     col, spec, gloss, chips = t.painted(P, wear, dirt + .4 * smooth(.55, .8, streaks), paint=OLIVE)
     s = np.clip(t.scratches(X, Z - bz / 2, 70, 5, (bx / 2, bz / 2)), 0, 1)
     ink = np.zeros(X.shape)
-    left, width = -bx / 2 + 34, bx - 68
-    lines(ink, X, Z, LABELS[caliber], left, bz - 38, width - (32 if caliber != "12ga" else 0), 1.62)
-    if caliber not in ("12ga", "65x39"):
-        nato(ink, X, Z, bx / 2 - 44, bz - 50, 10)
+    big = 12.5 if by > 100 else 11.5
+    lines(ink, X, Z, [(row, big) for row in LABELS[caliber]], 0, bz - 47, bx - 110, 1.62, centre=True, weight=.86)
     worn = smooth(.16, .40, fbm(P, 2.2, 51, 3) + .25 * (fbm(P, 40, 53, 2) - .35))
     col = mix(col, YELLOW * (.88 + .2 * fbm(P, 3, 57, 2))[..., None], ink * (.55 + .45 * worn) * (1 - chips) * (1 - .7 * s) * .93)
     col = mix(col, mix(col * 1.25, t.STEEL * .8, .35), s * .5)
-    col = col * (1 - .22 * smooth(3, 0, np.abs(panel + 2.5)) - .22 * smooth(bz - 7, bz, Z))[..., None]
-    height = .9 * smooth(-3, 1, panel) + .7 * fbm(P, 75, 41, 2) + .05 * fbm(P, 6, 43, 3) - .06 * chips - .04 * s
+    col = col * (1 - .14 * smooth(bz - 26, bz - 18, Z))[..., None]              # shade under the skirt of the lid
+    height = .7 * fbm(P, 75, 41, 2) + .05 * fbm(P, 6, 43, 3) - .06 * chips - .04 * s
     return col, t.normal_map(height, n.SIDE_PX), t.smdi(spec, gloss)
 
 
@@ -137,9 +138,6 @@ def can_body(kind):
     s = np.where(top, t.scratches(x, y, 80, 8, (lx / 2, ly / 2)), 0) + np.where(bottom, t.scratches(x, y, 80, 6, (bx / 2, by / 2)), 0)
     s = np.clip(s, 0, 1)
     col = mix(col, mix(col * 1.25, t.STEEL * .8, .35), s * .55)
-    # lid: raised field with the corners cut off
-    field = np.minimum(tedge - 13, (lx / 2 + ly / 2 - 44 - np.abs(x) - np.abs(y)) * .7)
-    col = col * np.where(top, 1 - .25 * smooth(2.5, 0, np.abs(field + 1.5)), 1)[..., None]
     depth = np.where(part == "inside", smooth(bz, 0, z), 0)
     col = col * np.where(inside, .92 - .55 * depth, 1)[..., None]
     # rubber seal around the underside of the lid
@@ -150,7 +148,12 @@ def can_body(kind):
     spec, gloss = np.where(rubber, .08, spec), np.where(rubber, .3, gloss)
     spec = np.where(inside & ~rubber, spec * .7, spec) * (1 - .3 * s) + .15 * s
     height = .7 * fbm(P, 75, 41, 2) + .05 * fbm(P, 6, 43, 3) - .06 * chips - .04 * s
-    height = height + np.where(top, 1.3 * smooth(-3, 1, field), 0) + np.where(under, 1.2 * smooth(9.6, 8.6, e2), 0)
+    # type pressed into the end with the hinge, seen from there Y runs to the left
+    stamp, back = np.zeros(part.shape), wall & (x < -bx / 2 + 2)
+    lines(stamp, -y, z, ((kind.upper(), 12), ("98", 12)), 0, 72, 60, 1.5, centre=True, weight=1.0)
+    height = height + np.where(back, 1.1 * stamp, 0)
+    col = np.where(back[..., None], col * (1 - .10 * stamp)[..., None], col)
+    height = height + np.where(under, 1.2 * smooth(9.6, 8.6, e2), 0)
     nrm = t.normal_map(height, 2.0)
     nrm[skirt | (part == "") & ~metal] = (.5, .5, 1)
     col[(part == "") & ~metal] = OLIVE[1]
@@ -284,39 +287,98 @@ def belt():
 
 
 # --- crate ----------------------------------------------------------------------------------
+def plywood(X, Y, seed):
+    """Rotary-cut softwood, grain along X: the growth rings are cut flat and run in long flames. X, Y in mm."""
+    P = np.stack([X * MM, Y * MM, np.full(X.shape, seed * .37)], -1)
+    rnd = np.random.default_rng(seed)
+    long = P * (.16, 1, 1)
+    h = 11 * fbm(long, 95, seed, 3) + 1.2 * fbm(long, 14, seed + 1, 2)
+    knot = np.zeros(X.shape)
+    for kx, ky in ((60, 440), (395, 260), (560, 190), (900, 270), (1010, 470), (980, 520)):     # clear of the lettering
+        size = rnd.uniform(4, 7)
+        d = np.hypot((X - kx) * .8, Y - ky)
+        h = h + 1.6 * np.exp(-(np.hypot((X - kx) * .3, Y - ky) / (size * 3)) ** 2)
+        knot = np.maximum(knot, smooth(size + 1, size - 1, d))
+    f = h % 1
+    late = smooth(.30, .88, f) * smooth(1.0, .93, f)                        # soft on one side of the ring, sharp on the other
+    fibre = fbm(P * (.04, 1, 1), 1.2, seed + 5, 3)
+    col = mix(np.array([.800, .680, .465]), np.array([.640, .440, .215]), late * .72)
+    col = col * (.86 + .24 * fibre)[..., None]
+    col = mix(col, np.array([.62, .55, .43]), .10 + .30 * smooth(.45, .75, fbm(P, 90, seed + 9, 3)))
+    col = mix(col, np.array([.36, .19, .08]), knot * .75)
+    return P, col, .10 * late + .16 * fibre
+
+
 def crate(caliber, kg):
-    """Front boards in the upper part, lid in the lower part, printed in black."""
+    """The printed sheets, unprinted plywood for the inside and the cut edge. The places are in wirebound.SHEET."""
     tw, th = TEX_SIZE[CRATE]
     p = n.PACKING[caliber]
     L, W, H = w.size(caliber)
-    top = w.heights(caliber)[1]
+    base, top = w.heights(caliber)
     px_, py = np.meshgrid(np.arange(tw) + .5, np.arange(th) + .5)
-    front = py < 406
-    k = np.where(front, w.FRONT_PX, w.LID_PX)
-    X = (px_ - 512) / k
-    Y = np.where(front, top - (py - 4) / w.FRONT_PX, (716 - py) / w.LID_PX)
-    P, col, height, _ = t.pine(X + 300, np.where(front, Y, Y + 700), 61, 9, (600, 900))
-    grey = smooth(.3, .7, fbm(P, 80, 63, 3))
-    col = mix(col, np.array([.62, .54, .40]), .35 + .25 * grey)              # thin rotary-cut boards, greyed
-    col = t.aged(P, col, 61, .9)
-    ink = np.zeros(X.shape)
-    cans, total = p["crate"], p["crate"] * p["total"]
-    first, second, third, lot = (row[0] for row in LABELS[caliber])
-    unit = first.split(" ", 1)[1]
-    f = np.zeros(X.shape)
-    lines(f, X, Y, ((f"{total} {unit}", 17), (second, 17), (third, 11), (lot, 13)), -L / 2 + 34, top - 14, L - (122 if caliber != "12ga" else 80), 1.78)
+    U, V = px_ / w.PX, py / w.PX
+    P, col, height = plywood(U, V, 61)
+    col = t.aged(P, col, 61, .8)
+    ink = np.zeros(U.shape)
+    first, second, third, lot = LABELS[caliber]
+    unit = first.split(" ", 1)[1]                       # CRTG 5.56MM
+    word, bore = unit.split(" ", 1)
+    total = p["crate"] * p["total"]
+
+    def place(sheet, width, down):
+        """Position on a sheet: right of its middle, up from its lower edge. Also what belongs to it."""
+        x0, y0 = w.SHEET[sheet]
+        X, Y = (px_ - x0) / w.PX - width / 2, down - (py - y0) / w.PX
+        return X, Y, (np.abs(X) < width / 2 + 2) & (Y > -2) & (Y < down + 2)
+    h = top - base
+    third_ = L / 3                                      # the inner wires cut the sheet into three fields
+    X, Y, m = place("front", L, top)
+    f = np.zeros(U.shape)
+    d = np.hypot(X + third_, Y - h * .52)
+    np.maximum(f, smooth(1.3, .7, np.abs(d - 21)), out=f)                      # UN packaging sign
+    lines(f, X, Y, (("U", 13), ("N", 13)), -third_, h * .52 + 15.5, 20, 1.35, centre=True, weight=1.0)
+    lines(f, X, Y, (("4C1/Y54/S", 13), ("USA/DOD", 13)), 0, h * .52 + 16, third_ - 22, 1.6, centre=True)
+    lines(f, X, Y, ((f"{kg} KG", 13),), third_ - 4, h * .52 + 6, third_ - 40, centre=True)
+    ink = np.where(m, f, ink)
+
+    X, Y, m = place("back", L, top)
+    f = np.zeros(U.shape)
+    y, a = top - 26, third_ - 16
+    for x, rows in ((-third_, ((f"{total}", 17), (word, 17), (f"WT {kg} KG", 12))), (0, ((bore, 17), (second.replace("@ ", ""), 17), (third, 12))),
+                    (third_ - 2, (("LOT", 13), (lot, 13), (f"{p['crate']} CANS", 12)))):
+        lines(f, X, Y, rows, x, y, a - (10 if x > 0 else 0), 1.9, centre=True)
     if caliber not in ("12ga", "65x39"):
-        nato(f, X, Y, L / 2 - 62, top - 40, 14)
-    lines(f, X, Y, ((f"{kg} KG", 12),), L / 2 - 96, 34, 60)
-    ld = np.zeros(X.shape)
-    lines(ld, X, Y, ((f"{total} {unit}", 18), (second, 18), (f"{cans} CANS  {p['total']} EACH", 13), (lot, 13)), -L / 2 + 40, W / 2 - 34, L - 90, 1.9)
-    lines(ld, X, Y, (("AMMUNITION FOR SMALL ARMS", 13),), -L / 2 + 40, -W / 2 + 52, L - 90)
-    ink = np.where(front, f, ld)
-    fade = .55 + .45 * smooth(.20, .45, fbm(P, 2.4, 51, 3) + .3 * (fbm(P, 45, 53, 2) - .4))
+        nato(f, X, Y, third_ - 2, 44, 12)
+    ink = np.where(m, f, ink)
+
+    X, Y, m = place("lid", L, W)                        # reads along the wires, from the hinge side of the lid to the front
+    f = np.zeros(U.shape)
+    lines(f, Y - W / 2, -X, (("CARTRIDGES, SMALL ARMS", 15), ("UN 0012", 15)), -W / 2 + 34, 22, W - 60, 1.8)
+    ink = np.where(m, f, ink)
+
+    iw = 2 * (W / 2 - w.PLY)
+    X, Y, m = place("end", iw, top)
+    f = np.zeros(U.shape)
+    rows = [(f"{total} {word}", 14), (bore, 14), (second.replace("@ ", ""), 11), ("LOT " + lot, 11)]
+    lines(f, X, Y, rows, 0, top - w.FRAME - 16, iw - 2 * (w.FRAME + w.UPRIGHT) - 12, 1.65, centre=True)
+    ink = np.where(m, f, ink)
+
+    fade = .60 + .40 * smooth(.20, .45, fbm(P, 2.4, 51, 3) + .3 * (fbm(P, 45, 53, 2) - .4))
     col = mix(col, BLACK, ink * fade * .88)
-    edge = np.where(front, np.minimum(L / 2 - np.abs(X), np.minimum(Y, top - Y)), np.minimum(L / 2 - np.abs(X), W / 2 - np.abs(Y)))
-    col = mix(col, col * .68, smooth(8, 0, edge) * smooth(.3, .6, fbm(P, 9, 55, 3)))
-    # wires leave rust on the wood
-    for x in (-L / 2 + 13, -L / 6, L / 6, L / 2 - 13):
-        col = mix(col, np.array([.36, .22, .12]), smooth(3.5, 0, np.abs(X - x)) * smooth(.4, .7, fbm(P, 12, 67, 3)) * .6)
-    return col, t.normal_map(height, k), t.smdi(np.full(X.shape, .08), np.full(X.shape, .22))
+    for sheet, width, down in (("front", L, top), ("back", L, top), ("lid", L, W), ("end", iw, top)):
+        X, Y, m = place(sheet, width, down)
+        edge = np.minimum(width / 2 - np.abs(X), np.minimum(Y, down - Y))
+        dark = smooth(7, 0, edge) * smooth(.3, .6, fbm(P, 9, 55, 3)) * .7
+        if sheet == "end":                              # dust and shade in the corners of the recess
+            dark = np.maximum(dark, .45 * smooth(w.FRAME + 14, w.FRAME, np.minimum(edge, width / 2 - np.abs(X) - w.UPRIGHT)))
+        else:                                           # wires leave rust on the wood
+            for x in (-L / 2 + 8, -L / 6, L / 6, L / 2 - 8):
+                col = mix(col, np.array([.36, .22, .12]), m * smooth(3.5, 0, np.abs(X - x)) * smooth(.4, .7, fbm(P, 12, 67, 3)) * .6)
+        col = mix(col, col * .62, m * dark)
+    # cut edge: five layers, every other one end grain
+    x0, y0 = w.SHEET["edge"]
+    m = (py > y0 - 6) & (py < y0 + 20) & (px_ > x0 - 6) & (px_ < x0 + 566)
+    layer = np.floor((py - y0) / (12 / 5)) % 2
+    c = mix(np.array([.70, .56, .36]), np.array([.40, .27, .15]), layer * .8) * (.75 + .5 * fbm(P * (.3, 1, 1), 5, 71, 3))[..., None]
+    col, height = np.where(m[..., None], c, col), np.where(m, 0, height)
+    return col, t.normal_map(height, w.PX), t.smdi(np.full(U.shape, .08), np.full(U.shape, .22))

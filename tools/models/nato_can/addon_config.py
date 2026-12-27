@@ -46,7 +46,7 @@ def main():
                 (f"nato_can_{cal}", f"Ammo Can {n} ({p['total']} rounds)",
                  [("lid", 1), ("latch", .5), ("handle", .5), ("seal", 0), *((f"pack_{i + 1}", 0) for i in range(len(p["items"])))]),
                 (f"nato_pack_{cal}", f"{KINDS[p['kind']]} {n} ({p['rounds']} rounds)", ()),
-                (f"nato_crate_{cal}", f"Wirebound Crate {n} ({total} rounds)", [("lid", 1.5), ("wire", 0), *((f"can_{i + 1}", 0) for i in range(p["crate"]))])):
+                (f"nato_crate_{cal}", f"Wirebound Crate {n} ({total} rounds)", [("lid", 1.5), ("front", 1), ("wire", 0), *((f"can_{i + 1}", 0) for i in range(p["crate"]))])):
             text += cls(model, title, sources)
             units.append("cvo_redmag_" + model)
     with open("addons/ammo/CfgVehicles_nato.hpp", "w", encoding="utf-8", newline="\n") as f:

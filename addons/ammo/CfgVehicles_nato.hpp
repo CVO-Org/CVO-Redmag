@@ -40,6 +40,7 @@
         model = CAN_MODEL(nato_crate_556x45);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -74,6 +75,7 @@
         model = CAN_MODEL(nato_crate_556x45_link);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -106,6 +108,7 @@
         model = CAN_MODEL(nato_crate_762x51_link);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -161,6 +164,7 @@
         model = CAN_MODEL(nato_crate_762x51_lr);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -201,6 +205,7 @@
         model = CAN_MODEL(nato_crate_127x99);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -251,6 +256,7 @@
         model = CAN_MODEL(nato_crate_9x19);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -313,6 +319,7 @@
         model = CAN_MODEL(nato_crate_12ga);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);
@@ -367,6 +374,7 @@
         model = CAN_MODEL(nato_crate_65x39);
         class AnimationSources {
             CAN_SOURCE(lid,1.5);
+            CAN_SOURCE(front,1);
             CAN_SOURCE(wire,0);
             CAN_SOURCE(can_1,0);
             CAN_SOURCE(can_2,0);

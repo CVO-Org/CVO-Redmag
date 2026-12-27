@@ -106,7 +106,7 @@ def materials():
 
 TURN = """            class {0} {{
                 type = "rotation";
-                source = "{0}";
+                source = "{2}";
                 selection = "{0}";
                 begin = "{0}_axis";
                 end = "{0}_axis_end";
@@ -115,6 +115,19 @@ TURN = """            class {0} {{
                 maxValue = 1;
                 angle0 = 0;
                 angle1 = -{1};
+            }};
+"""
+LIFT = """            class {0} {{
+                type = "translation";
+                source = "{0}";
+                selection = "{0}";
+                begin = "{0}_axis";
+                end = "{0}_axis_end";
+                memory = 1;
+                minValue = 0;
+                maxValue = 1;
+                offset0 = 0;
+                offset1 = 1;
             }};
 """
 HIDE = """            class {0} {{
@@ -128,12 +141,15 @@ HIDE = """            class {0} {{
 """
 
 
+ON_LID = "handle", "handle_1", "handle_2", "latch"       # these move with the lid
+
+
 def bones(name, cal):
-    """The lid first: the shadow only has that one. Then its child, then what the coarsest LOD has."""
+    """What moves in the shadow comes first, then its children, then the rest of what the coarsest LOD has."""
     if name.startswith("nato_can_"):
-        return ["lid", "handle"] + [f"pack_{i + 1}" for i in range(len(n.PACKING[cal]["items"]))] + ["latch", "seal"]
+        return ["lid", *ON_LID] + [f"pack_{i + 1}" for i in range(len(n.PACKING[cal]["items"]))] + ["seal"]
     if name.startswith("nato_crate_"):
-        return ["lid"] + [f"can_{i + 1}" for i in range(n.PACKING[cal]["crate"])] + ["wire"]
+        return ["lid", "front"] + [f"can_{i + 1}" for i in range(n.PACKING[cal]["crate"])] + ["wire"]
     return []
 
 
@@ -171,14 +187,15 @@ def export():
         b = bones(name, cal)
         if not b:
             return f"    class cvo_redmag_{name}_skeleton: Default {{}};\n"
-        pairs = ",\n".join(f'            "{x}", "{"lid" if x == "handle" else ""}"' for x in b)
+        pairs = ",\n".join(f'            "{x}", "{"lid" if x in ON_LID else ""}"' for x in b)
         return f"    class cvo_redmag_{name}_skeleton: Default {{\n        skeletonBones[] = {{\n{pairs}\n        }};\n    }};\n"
 
     def animation(name, cal, b):
-        angle = {k: v[2] for k, v in n.turns(cal).items()}
-        if name.startswith("nato_crate_"):
-            angle = {"lid": w.OPEN}
-        return TURN.format(b, angle[b]) if b in angle else HIDE.format(b)
+        turns = w.turns(cal) if name.startswith("nato_crate_") else n.turns(cal)
+        if b not in turns:
+            return HIDE.format(b)
+        angle = turns[b][2]
+        return LIFT.format(b) if angle is None else TURN.format(b, angle, b.split("_")[0])      # the loops follow the handle
 
     def entry(name, cal, ss):
         anim = "".join(animation(name, cal, b) for b in bones(name, cal))
@@ -414,12 +431,14 @@ def previews(sc, obs, part, parts):
     shot("cans_open_2", (0, -1.75, 1.45), (0, .03, .13), [("open_" + c, (-.42 + .28 * i, 0, 0), -back) for i, c in enumerate(cals[4:])])
     shot("cans_half_1", (0, -1.75, 1.45), (0, .03, .13), [("half_" + c, (-.42 + .28 * i, 0, 0), -back) for i, c in enumerate(cals[:4])])
     shot("cans_half_2", (0, -1.75, 1.45), (0, .03, .13), [("half_" + c, (-.42 + .28 * i, 0, 0), -back) for i, c in enumerate(cals[4:])])
-    shot("latch", (.42, -.24, .28), (.13, 0, .13), [("can_762x51_link", (0, 0, 0), 0)])
+    shot("latch", (.55, -.34, .34), (.12, 0, .11), [("can_" + a, (0, 0, 0), 0)])
+    shot("hinge", (-.52, -.42, .36), (-.08, 0, .10), [("can_" + a, (0, 0, 0), 0)])
     shot("handle", (.45, -.62, .50), (0, 0, .11), [("carry_9x19", (0, 0, 0), 0)])
     spot = dict(zip(cals, ((-.27, .10, .5), (-.07, .10, .15), (.13, .10, -.1), (-.30, -.10, .4), (.02, -.17, .12), (.28, .10, .2), (-.18, -.12, .4), (.26, -.10, -.2))))
     shot("packs", (0, -1.05, .72), (0, 0, .04), [("pack_" + c, (x, y, 0), r) for c, (x, y, r) in spot.items()])
     shot("crate_closed", (-.62, -1.10, .74), (0, 0, .09), [("crate_" + a, (0, 0, 0), 0)])
-    shot("crate_open", (.70, -1.20, 1.05), (0, .03, .17), [("cratehalf_" + a, (0, 0, 0), 0)])
+    shot("crate_open", (.72, -1.30, 1.10), (0, -.03, .14), [("crateopen_" + a, (0, 0, 0), 0)])
+    shot("crate_back", (.80, .95, .62), (0, 0, .09), [("crate_" + a, (0, 0, 0), 0)])
     shot("crates", (0, -2.5, 1.9), (0, .05, .12), [("crate_127x99", (-.30, 0, 0), .1), ("crateopen_762x51_link", (.30, 0, 0), -.1)])
 
 
