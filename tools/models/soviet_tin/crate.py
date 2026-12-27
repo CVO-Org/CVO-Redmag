@@ -180,10 +180,14 @@ def blocks(caliber):
 
 
 def shadow(caliber):
-    """The block ends below the tins, so that they aren't dark when the lid is open."""
+    """Floor, four walls and the lid as closed blocks inside the boards, so that the sun reaches the inside."""
     base, top = heights(caliber)
     out = Builder()
-    out.box((-L / 2 + 3, L / 2 - 3), (-W / 2 + 3, W / 2 - 3), (3, top - 16), 0, (), mat="")
+    x, y, t, floor = L / 2 - 3, W / 2 - 3, BOARD - 6, base - 3
+    spec = [((-x, x), (-y, y), (3, floor)), ((-x, x), (-y, t - y), (floor, top - 3)), ((-x, x), (y - t, y), (floor, top - 3)),
+            ((-x, t - x), (t - y, y - t), (floor, top - 3)), ((x - t, x), (t - y, y - t), (floor, top - 3))]
+    for i, block in enumerate(spec):
+        out.box(*block, 0, (f"Component{i + 1:02d}",), mat="")
     out.box((-L / 2 + 3, L / 2 - 3), (-W / 2 + 3, W / 2 - 3), (top + 1, top + SHEET - 2), 0, ("lid",), mat="")
     return out.mesh
 

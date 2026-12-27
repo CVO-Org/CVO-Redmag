@@ -443,6 +443,22 @@ def prism(hx, hy, r, z0, z1, segs=1):
     return m
 
 
+def tube(profile, segs=2):
+    """Closed ring within the thickness of the tin's wall, for the shadow of an open tin.
+    profile: (z, offset outside, offset inside) from the bottom to the top."""
+    m = Mesh()
+    a, b = ([[(*p, z) for p in ring(HX, HY, CORNER, segs, row[k], mids=False)[0]] for z, *row in profile] for k in (0, 1))
+    n = len(a[0])
+    for i in range(n):
+        j = (i + 1) % n
+        quads = [[a[-1][i], a[-1][j], b[-1][j], b[-1][i]], [a[0][j], a[0][i], b[0][i], b[0][j]]]
+        for k in range(len(profile) - 1):
+            quads += [[a[k][i], a[k][j], a[k + 1][j], a[k + 1][i]], [b[k][j], b[k][i], b[k + 1][i], b[k + 1][j]]]
+        for quad in quads:
+            m.add(quad, [(0, 0)] * 4, "", "")
+    return m
+
+
 def corner_normals(mesh, limit=45):
     """Smooth normals per face corner, split where faces meet at more than the limit."""
     fn = [face_normal(f["p"]) for f in mesh.faces]

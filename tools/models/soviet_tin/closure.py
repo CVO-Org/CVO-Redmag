@@ -162,13 +162,15 @@ def points(caliber):
 
 
 def shadow(caliber):
-    """Closed: a full block. Open: only a low one, so that the inside isn't black, and the flap."""
+    """Closed: a full block. Open: only the walls, so that the sun reaches the inside, and the flap."""
     h = g.PACKING[caliber]["height"] * MM
     out, lid = g.Mesh(), g.Mesh()
     flap(lid, 0, 6, FLAP_COLUMNS[0], .8 * MM, 1.2 * MM)
     g.lower(lid, caliber)
     x, y = g.LENGTH / 2 - 4 * MM, g.WIDTH / 2 - 4 * MM
-    for block, sel in ((g.prism(x, y, CORNER, 4 * MM, 45 * MM), ()), (g.prism(x, y, CORNER, 45 * MM, h - 10 * MM), ("shade",)), (lid, ("flap",))):
+    # the foot follows the rounded edge down below the floor, or a low sun shines through under the wall
+    wall = g.tube([(1.8 * MM, -2.6 * MM, -3.6 * MM), (7 * MM, -.3 * MM, -1 * MM), (h - 7 * MM, -.3 * MM, -1 * MM)])
+    for block, sel in ((wall, ()), (g.prism(x, y, CORNER, 4 * MM, h - 10 * MM), ("shade",)), (lid, ("flap",))):
         for f in block.faces:
             f["sel"], f["mat"] = sel, ""
         out.faces += block.faces
