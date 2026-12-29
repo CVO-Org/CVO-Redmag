@@ -2,17 +2,21 @@
 
 ## Milestones
 
-| Milestone | Goal | Contents | Exit criteria |
-|-----------|------|----------|---------------|
-| **M0 — Skeleton** | Builds and loads | HEMTT project (prefix `cvo_redmag`), `main` + `core` + `ammo` addons, CBA settings stub, CI build (GitHub Actions + HEMTT), `LICENSE` with the GPL-2.0 text | `hemtt build` is green. The mod loads with CBA+ACE without RPT errors. |
-| **M1 — Data layer** | Knowledge of magazines | `CfgCVORedmag` schema (categories, calibers, cartridges), loads, `splitLoad`, `resolveRoundType`, `loadCost`, ammo-mode setting, lookup builder, validator, `ammo` config for 5.56 + 6.5, survey of vanilla mixed classes, real-world packaging references | Validator passes. The generator tool drafts vanilla configs. |
-| **M2 — Empties** | Keep empty mags | Empty items, `Reloaded` and `MagazineUnloaded` EHs on the player unit, 0-round magazine count in nearby containers, `isEligibleUnit`, drop fallback, settings | Reloading an empty STANAG, or unloading one into the inventory, gives one Empty item; unloading it onto the ground or into a box leaves an Empty there instead of the 0-round magazine. Tested in SP and on a dedicated server. AI and Zeus remote-controlled units keep nothing. |
-| **M3 — Packs & refill** | Core loop | Pack classes for all three round-type levels, refill/unload/repack planners including mixed loads, progress bar, ACE self-menu, inventory context menu, ACE Repack disabled | Full loop for 5.56 and 6.5: empty → refill → fire → retain. Interrupting keeps partial progress. Mixed load-then-unload returns exactly what went in. The loop works in all three ammo modes. |
-| **M4 — Ammo cans** | Logistics | Can objects, server-authoritative counts, two-can mixed reservations, Eden attributes, ACE cargo/drag | Two players draining one can on a dedicated server never over-draw. |
-| **M5 — Belts** | MG support | Belt segments per load, link/unlink/join, box load/unload (no link items), ACE assisted belt linking disabled | M249/Mk200/Navid/Zafir workflows. The link menu only lists belts for weapons in the player's squad. |
-| **M6 — Vanilla complete** | Coverage | All vanilla infantry calibers with categories, ACE Arsenal tab and pack hiding, icons, localisation (`stringtable.xml`) | Coverage script reports 100% of infantry magazines mapped or ignored. |
-| **v1.0** | Release | Balance pass, docs, Workshop page (GPL-2.0, links to source), signing keys | Playtest sign-off. |
-| **v1.1** | Expand | Refill from vehicle/crate cargo, compat_rhs, compat_cup | — |
+| Milestone | Status | Done | Still to do |
+|-----------|--------|------|------------|
+| **M0 — Skeleton** | Complete | HEMTT project, three addons, CBA/ACE setup, framework CI and GPL-2.0 licence. | No milestone work outstanding. |
+| **M1 — Data layer** | Complete | Round/load schema, all three ammo modes, lookups and validator, vanilla mappings and packaging references. | No milestone work outstanding. |
+| **M2 — Empties** | Implemented; live checks open | Retention callbacks, eligibility rules, container replacement and drop fallback; callback regression checks run in the VR suite. | Run the live event matrix in SP and on a dedicated server, including external containers and simultaneous unloads. |
+| **M3 — Packs & refill** | Implemented; playtest checks open | Pack handling, mixed-load planners, timed actions, ACE menus/dialog and replacement for ACE Repack. Automated VR regression covers planners, inventory actions, modes and interruptions. | Finish the manual in-game checklist, especially weapon/seat restrictions, progress restoration, interface scaling and dedicated-server behavior. |
+| **M4 — Ammo cans** | Implemented; multiplayer checks open | Configurable cans, server-authoritative stock and reservations, two-can refills, Eden/Zeus setup and ACE cargo/drag. Local dedicated-server run verified withdrawal, return and hold release on disconnect. | Run two-player contention and reconnect/JIP checks; see [M4 checks](../tests/m4_cans.md). |
+| **M5 — Belts** | Implemented | Belt segments and boxes, link/unlink/join and load/unload workflows; compatible squad-weapon filtering. VR regression covers belt operations and mixed supplies from two cans. | No implementation work outstanding; remaining multiplayer validation is tracked under M4. |
+| **M6 — Vanilla complete** | Implemented; presentation checks open | Local survey found 112 mapped magazines and 48 exclusions with no missing mappings. ACE Arsenal checks, icons and English/Ukrainian stringtables are in place; validator checks both languages and placeholders. | Check translated interface in-game and review provisional pack capacities. |
+| **v1.0** | Planned | Release and playtest scope: balance, docs, Workshop page and signing keys. | Complete remaining M2–M6 checks, balance/playtest pass, then prepare and sign the release. |
+| **v1.1** | Planned | Refill from vehicle/crate cargo and RHS/CUP compatibility patches. | Begin after v1.0 scope is signed off. |
+
+**Current focus:** finish in-game validation for M2, M3 and M6, then run the
+two-player M4 contention and reconnect checks. Implementation through M6 is in
+place; remaining work is validation and release preparation.
 
 ## Risks
 
@@ -76,8 +80,8 @@
 
 ## M3 playtest decisions
 
-These decisions supersede earlier conflicting entries. Implementation is pending in-game
-validation. See [the M3 checklist](../tests/m3_actions.md).
+These decisions supersede earlier conflicting entries. The implementation is in
+place; the manual in-game checklist remains open. See [the M3 checklist](../tests/m3_actions.md).
 
 - **D38** Resolve tracer patterns from effective config with explicit exceptional overrides.
   Interval 1 or a final stack covering capacity means tracer only. Zero for both means ball only.
