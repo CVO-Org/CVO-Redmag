@@ -1,4 +1,4 @@
-# 04 — Config Reference
+# 04 вЂ” Config Reference
 
 All of CVO Redmag's knowledge about weapons comes from config, and all of it lives in the
 **`ammo`** addon (vanilla) or a compat optional (other mods). Supporting another mod's
@@ -7,11 +7,11 @@ weapons means writing a config patch. There is **no SQF** involved.
 ## 1. Overview
 
 ```
-CfgCVORedmag              ← registry: categories, calibers, bodies, cartridges
-CfgMagazines             ← vanilla/mod magazines get cvo_redmag_body + load attributes
+CfgCVORedmag              в†ђ registry: categories, calibers, bodies, cartridges
+CfgMagazines             в†ђ vanilla/mod magazines get cvo_redmag_body + load attributes
                            + CVO Redmag's own pack and belt magazine classes
-CfgWeapons               ← Empty items (CBA_MiscItem)
-CfgVehicles              ← Ammo cans
+CfgWeapons               в†ђ Empty items (CBA_MiscItem)
+CfgVehicles              в†ђ Ammo cans
 ```
 
 ## 2. `CfgCVORedmag`
@@ -30,14 +30,14 @@ class CfgCVORedmag {
     // Basic-mode round types. ammo[]: every CfgAmmo a magazine of this caliber may use (D30).
     class Calibers {
         class 556x45 {
-            displayName = "5.56×45 mm"; category = "intermediate";
+            displayName = "5.56Г—45 mm"; category = "intermediate";
             ammo[] = {"B_556x45_Ball", "B_556x45_Ball_Tracer_Red", "B_556x45_Ball_Tracer_Green", "B_556x45_Ball_Tracer_Yellow", "B_556x45_dual"};
             packs[] = {"cvo_redmag_pack_556x45_box20", "cvo_redmag_pack_556x45_clip10"};
         };
-        class 545x39 { displayName = "5.45×39 mm"; category = "intermediate"; packs[] = {"cvo_redmag_pack_545x39_box30"}; };
-        class 762x39 { displayName = "7.62×39 mm"; category = "intermediate"; packs[] = {"cvo_redmag_pack_762x39_box20"}; };
-        class 762x51 { displayName = "7.62×51 mm"; category = "rifle";        packs[] = {"cvo_redmag_pack_762x51_box20"}; };
-        class 9x21   { displayName = "9×21 mm";    category = "pistol";       packs[] = {"cvo_redmag_pack_9x21_box50"}; };
+        class 545x39 { displayName = "5.45Г—39 mm"; category = "intermediate"; packs[] = {"cvo_redmag_pack_545x39_box30"}; };
+        class 762x39 { displayName = "7.62Г—39 mm"; category = "intermediate"; packs[] = {"cvo_redmag_pack_762x39_box20"}; };
+        class 762x51 { displayName = "7.62Г—51 mm"; category = "rifle";        packs[] = {"cvo_redmag_pack_762x51_box20"}; };
+        class 9x21   { displayName = "9Г—21 mm";    category = "pistol";       packs[] = {"cvo_redmag_pack_9x21_box50"}; };
     };
 
     class Bodies {
@@ -103,7 +103,7 @@ cartridge is therefore taken from the mapping, and the validator only checks tha
 magazine's ammo belongs to the cartridge's caliber.
 
 Categories, calibers and cartridges each list their own `packs[]`, because each is a round
-type in one ammo mode (see [02 §0](02-gameplay.md#0-ammo-modes)). A compat addon that adds a
+type in one ammo mode (see [02 В§0](02-gameplay.md#0-ammo-modes)). A compat addon that adds a
 new caliber only has to give it a `category` to make it work in Simple mode.
 
 **IDs** are config class names. Compat addons can add bodies and cartridges to the existing
@@ -147,11 +147,11 @@ The `ammo` addon writes these with the `CVO_SINGLE(body, cartridge)` and
 | `cvo_redmag_body` | yes | Body ID. `""` excludes the class. |
 | `cvo_redmag_cartridge` | yes | The cartridge, or the ball part of a mix. |
 | `cvo_redmag_tracerCartridge` | no | The tracer part of a mix: the caliber's tracer cartridge, whatever the tracer colour (D36). Leave it out for a single-cartridge load. |
-| `cvo_redmag_tracerEvery` | no | One tracer every *N* rounds (0 = none). Defaults to the magazine's engine `tracersEvery`. A mix with *N* = 1 or *N* < 0 fails validation. |
-| `cvo_redmag_lastRoundsTracer` | no | The last *L* rounds are tracers. Defaults to the magazine's engine `lastRoundsTracer`. A mix with *N* = 0 and *L* = 0 has no tracers and fails validation. |
+| `cvo_redmag_tracerEvery` | no | One tracer every *N* rounds (0 = none). Defaults to the magazine's engine `tracersEvery`. An interval of 1 resolves to tracer only. Negative values fail validation. |
+| `cvo_redmag_lastRoundsTracer` | no | The last *L* rounds are tracers. Defaults to the magazine's engine `lastRoundsTracer`. At capacity or above the load is tracer only. Zero for both values resolves to ball only. |
 | `cvo_redmag_preferred` | no | Breaks ties when two classes map to the same *(body, load)*. Only counts on the class that sets it: children do not inherit it (D31). |
 
-> ⚠️ **Inheritance pitfall:** subclasses inherit `cvo_redmag_*` attributes. A child magazine with a
+> вљ пёЏ **Inheritance pitfall:** subclasses inherit `cvo_redmag_*` attributes. A child magazine with a
 > different `ammo` or `count` inherits a wrong mapping unless it is overridden. The preInit
 > validator catches mismatches (wrong ammo, wrong count) and **skips** them with an RPT
 > warning. To exclude a class explicitly, set `cvo_redmag_body = "";`. A child of a mixed
@@ -167,6 +167,14 @@ The `ammo` addon writes these with the `CVO_SINGLE(body, cartridge)` and
 map to the same *(body, load)*, the one with `cvo_redmag_preferred = 1` wins. Otherwise the
 first one in config order wins and a warning is logged. Refilling always produces the
 preferred class.
+
+When both cartridges are known, register the pair even for a currently all-tracer or all-ball
+variant. The runtime reads the final engine values after compatibility patches. Single mappings
+remain available for cartridges with no paired alternative.
+
+Pack display names omit capacity. The pack macro emits the actual count followed by a line
+break in the short description, for example `Rounds: 20<br />Loose rounds for refilling magazines.`
+This enables native dynamic counts. The first registered pack is the preferred box.
 
 ## 4. CVO Redmag item classes
 
@@ -205,7 +213,7 @@ class cvo_redmag_pack_556_ball_box20 : CA_Magazine {
 };
 
 class cvo_redmag_pack_556x45_box20 : cvo_redmag_pack_556_ball_box20 {
-    displayName = "5.56×45 mm (box of 20)";
+    displayName = "5.56Г—45 mm (box of 20)";
     cvo_redmag_cartridge = "";
     cvo_redmag_caliber   = "556x45";       // Basic-mode pack
 };
@@ -255,29 +263,10 @@ segment class. A `belt` body has no `emptyItem`, so nothing is kept when it is e
 
 ## 5. Ammo cans (`CfgVehicles`)
 
-```cpp
-class cvo_redmag_can_base : ReammoBox_F {
-    scope = 1;
-    cvo_redmag_isCan = 1;
-    cvo_redmag_defaultRoundType = "";   // cartridge, caliber or category ID
-    cvo_redmag_defaultRounds    = 0;
-    maximumLoad = 0;                // no regular inventory; contents tracked by variable
-    ace_cargo_size = 1;  ace_cargo_canLoad = 1;
-    ace_dragging_canDrag = 1;  ace_dragging_canCarry = 1;
-    class Attributes { /* Eden: round type (combo), rounds (edit), infinite (checkbox) */ };
-};
-class cvo_redmag_can_556_ball_840 : cvo_redmag_can_base {
-    scope = 2;
-    displayName = "M2A1 Ammo Can (5.56 mm Ball, 840)";   // real-world M2A1 load
-    cvo_redmag_defaultRoundType = "556_ball";
-    cvo_redmag_defaultRounds = 840;
-};
-```
-
-Cans hold round types of any level. A can of cartridges works in every mode, because it
-resolves up to the active one; a can of a caliber or category is inert in more detailed
-modes. In Eden, the round type combo marks entries that are inert in the current
-`cvo_redmag_core_ammo_mode`.
+See [M4 configuration and persistence](06-ammo-cans.md) and
+[CfgCans.hpp](../addons/ammo/CfgCans.hpp). Calibers and categories in
+`CfgCVORedmag` define `canCapacity[] = {small,standard};` and `roundGrams`.
+Cartridges inherit both values from their caliber.
 
 ## 6. Compat patches
 
@@ -302,10 +291,10 @@ class CfgPatches {
    `hiddenSelectionsTextures`), which gives proposed bodies, and by `ammo`, which gives
    proposed cartridges. The first appearance of a well and count gets the plain body ID, and
    other finishes get a suffix from their texture file, to be renamed. Classes with `tracersEvery = 1` are proposed as tracer
-   cartridges, and classes with `tracersEvery ≥ 2` or `lastRoundsTracer > 0` as mixes. It writes a Markdown survey and
+   cartridges, and classes with `tracersEvery в‰Ґ 2` or `lastRoundsTracer > 0` as mixes. It writes a Markdown survey and
    a draft `CfgMagazines` patch with every class's real parent, in an order where parents
    come first.
-3. A human reviews names (e.g. `mx_65x39_30_xmx_base_khk_co` → `mx30_khaki`), merges
+3. A human reviews names (e.g. `mx_65x39_30_xmx_base_khk_co` в†’ `mx30_khaki`), merges
    duplicate bodies (a mod's magazine that uses the same model and textures as a vanilla
    one belongs on the vanilla body) and commits the result.
 4. The preInit validator confirms the mapping in-game.
@@ -314,17 +303,17 @@ class CfgPatches {
 
 | Family | Bodies (initial list) |
 |--------|----------------------|
-| 5.56×45 | ✅ `stanag30` (+ `_sand`), `stanag_drum150` (+ `_sand`, `_green`), `m249box200` (box), `sdar20` |
-| 6.5×39 caseless | ✅ `mx30` (+ `_khaki`, `_black`), `mx100` (+ `_khaki`, `_black`), `katiba30`, `msbs30`, `mk200box200` (box) |
-| 6.5×39 cased | ✅ `cmr20` |
-| 5.8×42 | `cpt30` (Type 115 / CAR-95), `car95box100` |
-| 7.62×51 | `mk18_20`, `spar17_20`, `mk1_20`, `navid150` (belt?) |
-| 7.62×39 | `akm30`, `rpk75`? |
-| 5.45×39 | `ak12_30`, `ak12_75`? |
-| 9.3×64 / .338 / 12.7 | marksman and sniper magazines |
-| Pistol/SMG | `p07_16`, `rook_17`, `acp45_11`, `vermin30`, `sting30`, `protector30`, … |
+| 5.56Г—45 | вњ… `stanag30` (+ `_sand`), `stanag_drum150` (+ `_sand`, `_green`), `m249box200` (box), `sdar20` |
+| 6.5Г—39 caseless | вњ… `mx30` (+ `_khaki`, `_black`), `mx100` (+ `_khaki`, `_black`), `katiba30`, `msbs30`, `mk200box200` (box) |
+| 6.5Г—39 cased | вњ… `cmr20` |
+| 5.8Г—42 | `cpt30` (Type 115 / CAR-95), `car95box100` |
+| 7.62Г—51 | `mk18_20`, `spar17_20`, `mk1_20`, `navid150` (belt?) |
+| 7.62Г—39 | `akm30`, `rpk75`? |
+| 5.45Г—39 | `ak12_30`, `ak12_75`? |
+| 9.3Г—64 / .338 / 12.7 | marksman and sniper magazines |
+| Pistol/SMG | `p07_16`, `rook_17`, `acp45_11`, `vermin30`, `sting30`, `protector30`, вЂ¦ |
 
-✅ marks families that are mapped. Entries marked `?` need checking against the game's
+вњ… marks families that are mapped. Entries marked `?` need checking against the game's
 config. The final list is produced by the generator and recorded in
 [`addons/ammo/README.md`](../addons/ammo/README.md), together with the survey of vanilla
 mixed classes.

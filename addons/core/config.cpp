@@ -10,6 +10,7 @@ class CfgPatches {
         requiredVersion = REQUIRED_VERSION;
         requiredAddons[] = {
             "cvo_redmag_main",
+            "cba_settings",
             "ace_common",
             "ace_interact_menu",
             "ace_interaction",
@@ -27,4 +28,11 @@ class CfgPatches {
     };
 };
 
+class Extended_PreInit_EventHandlers {
+    class ADDON {
+        init = QUOTE(call COMPILE_SCRIPT(XEH_preInit));
+    };
+};
+
 #include "CfgFunctions.hpp"
+#include "CfgVehicles.hpp"

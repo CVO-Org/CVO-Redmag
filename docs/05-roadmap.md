@@ -7,7 +7,7 @@
 | **M0 — Skeleton** | Builds and loads | HEMTT project (prefix `cvo_redmag`), `main` + `core` + `ammo` addons, CBA settings stub, CI build (GitHub Actions + HEMTT), `LICENSE` with the GPL-2.0 text | `hemtt build` is green. The mod loads with CBA+ACE without RPT errors. |
 | **M1 — Data layer** | Knowledge of magazines | `CfgCVORedmag` schema (categories, calibers, cartridges), loads, `splitLoad`, `resolveRoundType`, `loadCost`, ammo-mode setting, lookup builder, validator, `ammo` config for 5.56 + 6.5, survey of vanilla mixed classes, real-world packaging references | Validator passes. The generator tool drafts vanilla configs. |
 | **M2 — Empties** | Keep empty mags | Empty items, `Reloaded` and `MagazineUnloaded` EHs on the player unit, 0-round magazine count in nearby containers, `isEligibleUnit`, drop fallback, settings | Reloading an empty STANAG, or unloading one into the inventory, gives one Empty item; unloading it onto the ground or into a box leaves an Empty there instead of the 0-round magazine. Tested in SP and on a dedicated server. AI and Zeus remote-controlled units keep nothing. |
-| **M3 — Packs & refill** | Core loop | Pack classes for all three round-type levels, refill/unload/convert/repack planners including mixed loads, progress bar, ACE self-menu, inventory context menu, ACE Repack disabled | Full loop for 5.56 and 6.5: empty → refill → fire → retain. Interrupting keeps partial progress. Mixed load-then-unload returns exactly what went in. The loop works in all three ammo modes. |
+| **M3 — Packs & refill** | Core loop | Pack classes for all three round-type levels, refill/unload/repack planners including mixed loads, progress bar, ACE self-menu, inventory context menu, ACE Repack disabled | Full loop for 5.56 and 6.5: empty → refill → fire → retain. Interrupting keeps partial progress. Mixed load-then-unload returns exactly what went in. The loop works in all three ammo modes. |
 | **M4 — Ammo cans** | Logistics | Can objects, server-authoritative counts, two-can mixed reservations, Eden attributes, ACE cargo/drag | Two players draining one can on a dedicated server never over-draw. |
 | **M5 — Belts** | MG support | Belt segments per load, link/unlink/join, box load/unload (no link items), ACE assisted belt linking disabled | M249/Mk200/Navid/Zafir workflows. The link menu only lists belts for weapons in the player's squad. |
 | **M6 — Vanilla complete** | Coverage | All vanilla infantry calibers with categories, ACE Arsenal tab and pack hiding, icons, localisation (`stringtable.xml`) | Coverage script reports 100% of infantry magazines mapped or ignored. |
@@ -62,7 +62,7 @@
 | D24 | **ACE Magazine Repack is replaced** by CVO Redmag's repack, which turns every emptied magazine into an Empty. ACE's self-action is hidden (`condition = "false"`) and its inventory context menu entry is removed with `CBA_fnc_removeItemContextMenuOption`. | 2026-11-08 | [02 §4.1](02-gameplay.md#41-repacking-magazines), [03 §5.2](03-technical.md#52-replacing-ace-magazine-repack). `ace_magazinerepack` added to `core`'s dependencies. |
 | D25 | **ACE assisted belt linking is disabled** for all weapons (`ace_reload_linkBelt` condition set to `"false"`). CVO Redmag's belt actions replace it. | 2026-11-08 | [03 §5.3](03-technical.md#53-disabling-ace-assisted-belt-linking). `ace_reload` added to `core`'s dependencies. |
 | D26 | Rewritten rounds (combine, split, unload, return to a can) come out as the **active round type**, and every can is **converted to the active round type at mission start**. | 2026-11-08 | [02 §0](02-gameplay.md#0-ammo-modes), [03 §4](03-technical.md#4-multiplayer--locality). |
-| D27 | **Refill all only tops off partial magazines.** Empties are filled from the body's own entry, where the load is chosen. | 2026-11-08 | [02 §3](02-gameplay.md#3-refilling-magazines). |
+| D27 | Superseded by D40. | 2026-11-08 | Batch selection is now explicit. |
 | D28 | **No *Give rounds* action.** Packs are shared through the inventory screen. | 2026-11-08 | Removed from [02 §2](02-gameplay.md#2-loose-rounds-packs). |
 | D29 | The second can for a mixed load is the **nearest can holding the other cartridge within 5 m** of the player, picked automatically. | 2026-11-08 | [02 §6](02-gameplay.md#6-ammo-cans). |
 | D30 | Magazine **ammo is validated per caliber** (`ammo[]` on each caliber), not per cartridge. | 2026-11-08 | The M1 survey showed that vanilla ball and tracer magazines often share one ammo class and that ball magazines may use tracer-coloured ammo; the load comes from `tracersEvery`. [04 §2](04-config.md#2-cfgcvoredmag). |
@@ -73,6 +73,56 @@
 | D35 | **A body includes its finish:** magazines with another model (`modelSpecial`) or other textures (`hiddenSelectionsTextures`) are different bodies with their own Empty. Class names and icons are not used to decide this. | 2026-11-08 | Vanilla gains `stanag30_sand`, `stanag_drum150_sand` / `_green`, `mx30_khaki` / `_black`, `mx100_khaki` / `_black` (17 bodies). Variants inherit the base body. The generator groups by appearance. [04 §2](04-config.md#2-cfgcvoredmag). |
 | D36 | **One tracer cartridge per caliber**, whatever the tracer colour. The colour belongs to the magazine class. | 2026-11-08 | `556_tracer` and `65_tracer` replace the red / green / yellow cartridges, with one tracer pack each. Classes that only differ by colour share a *(body, load)*; the preferred class is the base class the others inherit from, and red for the plain STANAG tracers. [04 §2](04-config.md#2-cfgcvoredmag). |
 | D37 | **Pack types are `box` and `clip` only.** `packet` is dropped: it behaved exactly like `box`. | 2026-11-09 | Packs sold in paper packets (e.g. 5.45×39) are `box` packs. The validator rejects any other `cvo_redmag_packType`. [04 §4](04-config.md#4-cvo-redmag-item-classes). |
+
+## M3 playtest decisions
+
+These decisions supersede earlier conflicting entries. Implementation is pending in-game
+validation. See [the M3 checklist](../tests/m3_actions.md).
+
+- **D38** Resolve tracer patterns from effective config with explicit exceptional overrides.
+  Interval 1 or a final stack covering capacity means tracer only. Zero for both means ball only.
+- **D39** Normalize detailed packs separately in player inventory. Preferred boxes, no Simple
+  clips. Never normalize shared cargo or infer missing detail.
+- **D40** Ammunition is a clickable ACE root. Quick actions handle one item, except combine.
+  Batch actions and repacking belong in the dialog. Change load by unloading then refilling.
+- **D41** Use the two-panel prototype, profile colours, compatible selection, per-magazine
+  targets, container labels and live estimates. Reopen on management success only.
+- **D42** Split with shared numeric and slider controls. Keep clip remainders on clips.
+  Combining produces boxes. Retaining empty clips is deferred.
+- **D43** Native pack tooltip counts come from the capacity macro. Leave ACE classes untouched.
+- **D44** Load 1 second, unload 0.75, clip multiplier 0.4, repack sum of both times.
+  Combine 3 seconds per pack, split one such interval. No batch discount.
+- **D45** Preserve progress through interruptions. Support walking, stance changes, seat
+  restrictions and client-side weapon restoration. See the gameplay rules.
+- **D46** Modified items prefer the original container, superseding D20. Only identical rows
+  in the same container are interchangeable. Consume compatible clips, partial boxes, full
+  boxes and finally other clips.
+
+## M4 decisions
+
+The [approved M4 design](06-ammo-cans.md) supersedes the earlier can examples.
+The single-player VR mission covers stock reservations, cancellation, two-can
+refills and belt linking. Dedicated-server contention and reconnect behavior
+still require a multiplayer session. See [M4 checks](../tests/m4_cans.md).
+
+## M5 and M6 implementation
+
+The Mk200, LIM-85 and Zafir use separate belt segments and boxes. The Navid
+and SPMG use direct belts. The ACE menu checks weapons held by living squad
+members before offering a link. The VR suite checks tracer conservation,
+partial work, box round trips and mixed supplies from two cans.
+
+The local infantry survey found 112 mapped magazines and 48 exclusions with
+no missing mappings. The survey covers the installed game and its active
+compatibility patches. Full and limited ACE Arsenal checks passed. English
+and Ukrainian stringtables cover actions, settings, inventory previews, ammo
+cans, round types and item names. The config validator checks both languages
+and their format placeholders. Remaining work includes checking the translated
+interface in-game and reviewing provisional pack capacities. Full pack masses
+are within one Arma mass unit of the provisional ammo-can weights.
+The local dedicated-server run verified a 20-round withdrawal, return and
+release of a refill hold on disconnect. Two-player contention and reconnect
+checks remain open.
 
 ## Open questions
 

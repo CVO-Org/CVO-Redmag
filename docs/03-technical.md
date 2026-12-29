@@ -143,8 +143,9 @@ A load is stored as `[cartId, tracerCartId, tracerEvery, lastTracers]`:
 - mix with both (a vanilla LIM-85 box): `["556_ball", "556_tracer", 4, 4]`.
 
 `tracerEvery` and `lastTracers` come from the magazine's engine `tracersEvery` and
-`lastRoundsTracer` unless the mapping overrides them. A mix needs `tracerEvery` 0 or ≥ 2
-(1 is all tracer: map it as a single tracer cartridge) and at least one of the two above 0.
+`lastRoundsTracer` unless the mapping overrides them. A paired mapping resolves to tracer-only
+when the interval is 1 or the final tracer count covers the entire magazine, ball-only
+when both are zero, and otherwise mixed.
 
 Its **load key** is a string used in hashmap keys: `"556_ball"` or
 `"556_ball+556_tracer/4/4"` (ball + tracer / tracerEvery / lastTracers).
@@ -203,7 +204,7 @@ At preInit, **validation** logs a warning (and skips the entry) when:
 - its `ammo` is not in its caliber's `ammo[]` (vanilla ball and tracer magazines often
   share one ammo class, so the ammo cannot identify the cartridge);
 - its cartridge's caliber doesn't match its body's caliber;
-- a mix has `tracerEvery` 1 or below 0, a negative `lastTracers`, no tracers at all (both 0),
+- a mix has a negative tracer interval or final tracer count,
   or two cartridges of different calibers;
 - several classes map to the same *(body, load)* and not exactly one of them sets
   `cvo_redmag_preferred` itself (inherited values don't count);
@@ -356,49 +357,16 @@ check runs one frame later (`CBA_fnc_execNextFrame`). *To confirm in M2.*
 
 ### 3.2 Inventory manipulation
 
-The engine cannot edit the round count of one specific magazine in place, so a changed
-magazine is removed and re-added. Removing **only the magazines that change**, one at a
-time, keeps every other magazine where it is:
-
-1. Snapshot `magazinesAmmoFull _unit`, filtered to classes involved.
-2. Compute the new state in pure SQF: which magazines go away (class + round count) and which
-   are added (class + round count). Unchanged magazines are not in the plan.
-3. **Remove** each magazine that changes with
-   [`CBA_fnc_removeMagazine`](https://github.com/CBATeam/CBA_A3/blob/master/addons/common/fnc_removeMagazine.sqf)
-   `[_unit, _class, _ammo]`. With a round count given, it finds one magazine with that class
-   and count in the uniform, vest or backpack and removes just that one with
-   `addMagazineAmmoCargo [_class, -1, _ammo]` (a negative quantity removes). The rest of the
-   inventory is not reshuffled, unlike `removeMagazines`, which removes every magazine of the
-   class. The round count must always be passed: without it the function falls back to
-   `removeMagazineGlobal`, which can remove a different magazine of the class.
-4. **Add** each new magazine with
-   [`CBA_fnc_addMagazine`](https://github.com/CBATeam/CBA_A3/blob/master/addons/common/fnc_addMagazine.sqf)
-   `[_unit, _class, _ammo, true, true]`:
-   - When there is room, it uses the engine's `addMagazine`, which places the magazine in
-     the usual order (uniform → vest → backpack).
-   - With `_verify = true` and a full inventory, it puts the magazine in the **vehicle's
-     cargo** if the player is in a vehicle, or in a weapon holder on the ground within 2 m
-     (reusing a nearby one or creating one).
-   - `_skipAnim = true` stops it from playing its pick-up animation with `switchMove`.
-   - The round count must always be passed; `-1` would add a full magazine.
-5. Loaded magazines (in a weapon) are never touched.
-6. Emit CBA event `cvo_redmag_inventoryChanged` (local) for UI refresh and for other mods.
-
-`CBA_fnc_removeMagazine` searches the uniform first. If two identical magazines (same class
-and round count) sit in different containers, it may remove the one in the uniform rather
-than the one in the vest. The magazines are identical, so only the position of the gap
-differs. This is accepted.
-
-Snapshot → compute → apply is done **once at the end** of an action, or on interrupt.
-Nothing is applied per round, which avoids inventory churn and network traffic. The
-computation is a pure function (`cvo_redmag_core_fnc_planRefill`), so it can be unit-tested
-outside the game.
-
-**Container side** (ammo cans hold a count variable, not cargo). For crates and vehicles
-holding packs (v1.1), the same technique works: `CBA_fnc_removeMagazine` on a vehicle removes
-one magazine of a given class and count from its cargo with a negative
-`addMagazineAmmoCargo`, so the cargo is never cleared and re-filled. This runs on the server,
-under a per-container lock (see §4), so two players cannot take the same pack.
+Snapshot carried uniform, vest and backpack cargo as [class, count, container].
+An Empty uses -1, removed rows use 0. Weapons never enter this snapshot.
+A request specifies [operation, indices, load, target]. Preview and execution use
+the same planner. The optional time budget limits work to an elapsed prefix.
+Validate the snapshot at start and check each changed input again before committing.
+Remove only changed rows by exact container, class and count. Preserve the origin
+where possible, falling back to verified CBA placement for new items and overflow.
+Identical rows within a container are interchangeable. For duplicate classes with
+different counts, read the selected inventory row tooltip at CBA menu creation.
+Normalization coalesces events on the next frame and defers during timed work.
 
 ### 3.3 Timed actions
 
@@ -429,6 +397,10 @@ server converts every can's contents to the active round type with `resolveRound
 whose round type cannot be resolved (more generic than the mode) are left unchanged and
 inert. Cans created later (Zeus, scripts) are converted by `setContents`.
 
+[M4](06-ammo-cans.md) uses an owner-bound request and one reservation per player.
+Both can balances are checked together. The published physical balance includes holds.
+Automatic sourcing supplements available stock with carried rounds before requesting holds.
+
 **Reservations expire.** A reservation is returned to the can if the client does not confirm
 it within the progress bar's duration plus a margin, or if the player disconnects
 (`HandleDisconnect` on the server). Rounds are never lost because a player crashed mid-refill.
@@ -442,7 +414,7 @@ variables.
 
 | ACE component | Use |
 |---------------|-----|
-| `ace_interact_menu` | All actions. Self-menu path `ACE_SelfActions > ACE_Equipment > cvo_redmag_ammo`. Object actions go on cans. Children are built dynamically with `insertChildren`, based on the current inventory. |
+| `ace_interact_menu` | All actions. Self-menu path `ACE_SelfActions > cvo_redmag_ammo`. Object actions go on cans. Children are built dynamically with `insertChildren`, based on the current inventory. |
 | `ace_common` | `progressBar`, `displayTextStructured` hints, `canInteractWith`. |
 | ACE Magazine Repack (`ace_magazinerepack`) | **Disabled and replaced** by CVO Redmag's repack, because ACE deletes the magazines it empties. See §5.2. |
 | ACE belt linking (`ace_reload`) | **Disabled**: ACE's assisted linking uses up the assistant's magazine and would destroy box bodies. See §5.3. ACE's *Check ammo* actions from the same component are untouched. |
@@ -463,25 +435,23 @@ inventory-change events to invalidate them. Never scan the inventory on every me
 
 ### 5.1 ACE Arsenal
 
-Both parts run once, after `CBA_settingsInitialized`, when the ammo mode is known
-(`arsenal` category in `CfgFunctions`).
+The interaction function `initArsenal` runs once on each client after CBA
+settings are ready. It registers a custom tab with `ace_arsenal_fnc_addRightPanelButton`.
+The tab contains empty bodies, loose belt segments and packs of the active
+ammo level. Direct belts remain in the weapon magazine lists.
 
-- **Tab:** `ace_arsenal_fnc_addRightPanelButton` registers one tab with the mod's icon
-  (`core/ui/arsenal_tab_ca.paa`) and the item list from `FUNC(getArsenalItems)`: every Empty,
-  every belt segment, and the packs whose round type is at the active mode's level.
-- **Hiding:** packs from other levels are removed from the lists ACE Arsenal shows. The hook
-  must use ACE's public events and functions, not its internal variables, which change
-  between ACE versions. Candidates are `ace_arsenal_fnc_removeVirtualItems` on the arsenal
-  object when it is opened, or removing rows in the `ace_arsenal_rightPanelFilled` event.
-  *To decide in M6* by testing both against full and limited arsenals.
-- Hidden packs keep `scope = 2`: hiding happens at runtime, because config cannot depend on
-  a setting. They therefore still appear in the vanilla Arsenal and in Eden, which is
-  accepted.
+ACE treats loose packs and separate belt segments as miscellaneous items through
+`ACE_asItem = 1`. The `ace_arsenal_rightPanelFilled` event filters incompatible
+packs from the visible miscellaneous list. The filter preserves the arsenal's
+virtual cargo. Limited arsenals show only their allowed items and carried items.
+The VR mission exercises both full and limited arsenals.
+
+Packs retain `scope = 2` for Eden and vanilla Arsenal. The ACE list filter uses
+the miscellaneous tab and container list control IDs from ACE 3.21.4.
 
 ### 5.2 Replacing ACE Magazine Repack
 
-ACE offers repacking in two places. Both are removed, and CVO Redmag adds its own entries in
-the same places ([02 §4.1](02-gameplay.md#41-repacking-magazines)).
+ACE offers repacking in two places. Both are removed, and CVO Redmag offers repacking only through the management dialog ([02 §4.1](02-gameplay.md#41-repacking-magazines)).
 
 **1. ACE self-interaction.** ACE defines it as
 `CfgVehicles >> CAManBase >> ACE_SelfActions >> ACE_RepackMagazines` with
@@ -542,10 +512,9 @@ registered it first:
   could break the lookup. If that happens, the warning is logged and ACE's entry stays
   visible; nothing else breaks.
 
-**CVO Redmag's entries:** a self-action under *Ammunition*, and
-`CBA_fnc_addItemContextMenuOption` on `"#Magazine"` with slots `["CONTAINER", "MAGAZINE"]`
-and the fixed ID `cvo_redmag_core_repack`. Its show condition is true only for magazines of a
-mapped body with another partial magazine they can merge with.
+**CVO Redmag entries.** The root Ammunition action opens the batch dialog.
+Quick actions live under this root and in the CBA double-click menu on carried items.
+Repack is dialog-only. See [gameplay](02-gameplay.md).
 
 ### 5.3 Disabling ACE assisted belt linking
 
@@ -584,13 +553,14 @@ Category **"CVO Redmag"**. All of these are server-enforceable (`isGlobal = 1`) 
 | `cvo_redmag_core_empties_enabled` | bool | true | Master switch for retention |
 | `cvo_redmag_core_empties_noSpace` | list | `drop` | `drop` (vehicle cargo or ground) / `delete`. Applies to Empties only; magazines, packs and belts are never deleted. |
 | `cvo_redmag_core_empties_hint` | bool *(client)* | false | Hint when an Empty is kept |
-| `cvo_redmag_core_refill_timePerRound` | slider 0.1–3.0 | 0.6 | |
+| `cvo_redmag_core_refill_timePerRound` | slider 0.1–3.0 | 1 | |
 | `cvo_redmag_core_refill_stripperMultiplier` | slider 0.1–1.0 | 0.4 | |
-| `cvo_redmag_core_refill_unloadMultiplier` | slider 0.1–1.0 | 0.5 | |
+| `cvo_redmag_core_refill_unloadMultiplier` | slider 0.1–1.0 | 0.75 | |
+| `cvo_redmag_core_refill_weaponRestoration` | list | leave | Client. restore, leave or lowered |
 | `cvo_redmag_core_refill_allowMoving` | bool | true | Walking allowed during refill |
 | `cvo_redmag_core_refill_holsterWhileLoading` | bool | false | |
 | `cvo_redmag_core_refill_allowInVehicle` | bool | true | Passengers only |
-| `cvo_redmag_core_packs_combineTime` | slider | 1.0 | Seconds per pack |
+| `cvo_redmag_core_packs_combineTime` | slider | 3 | Seconds per pack or split |
 | `cvo_redmag_core_belts_linkTimePerRound` | slider | 0.3 | |
 | `cvo_redmag_core_belts_unlinkMultiplier` | slider 0.1–1.0 | 0.5 | Unlink time = link time × this |
 | `cvo_redmag_core_belts_joinTime` | slider | 3.0 | Seconds |
@@ -614,12 +584,15 @@ These are stable from v1.0 so that other mods and missions can integrate.
 | `cvo_redmag_core_fnc_resolveRoundType` | `[roundType] → roundType or ""` (active mode) |
 | `cvo_redmag_core_fnc_loadCost` | `[load, count] → [[roundType, n], ...]` (active mode) |
 | `cvo_redmag_core_fnc_addRounds` | `[unit, roundType, count] → leftover` (gives packs of the active round type) |
-| `cvo_redmag_core_fnc_setContents` | `[can, roundType, rounds, infinite]` (server) |
+| `cvo_redmag_core_fnc_setContents` | `[can, roundType, rounds, capacityOverride, infinite] → bool` (server) |
+| `cvo_redmag_core_fnc_changeRounds` | `[can, signedDelta] → actualDelta` (server) |
+| `cvo_redmag_core_fnc_canState` | `[can] → state` (see [ammo cans](06-ammo-cans.md)) |
 
 | CBA event | Args | Scope |
 |-----------|------|-------|
 | `cvo_redmag_emptyRetained` | `[unit, emptyClass, magClass]` | local |
 | `cvo_redmag_refillCompleted` | `[unit, plan, interrupted]` | local |
+| `cvo_redmag_linkCompleted` | `[unit, plan, interrupted]` | local |
 | `cvo_redmag_inventoryChanged` | `[unit]` | local |
 | `cvo_redmag_canChanged` | `[can, roundType, rounds]` | global |
 
@@ -643,8 +616,7 @@ These are stable from v1.0 so that other mods and missions can integrate.
   - a dedicated-server checklist (locality, JIP, two players draining one can);
   - an Arsenal checklist per mode: the CVO Redmag tab lists the right items, and packs
     from other modes are hidden in full and limited ACE arsenals;
-  - a repack checklist: ACE's self-action and context menu entry are gone, CVO Redmag's
-    entries appear, and every emptied magazine becomes an Empty;
+  - a repack checklist: ACE's self-action and context menu entry are gone, the dialog's Repack tab works, and every emptied magazine becomes an Empty;
   - ACE's *Link belt* action on a gunner no longer appears; ACE's *Check ammo* still does;
   - a Zeus checklist: remote-control a unit, reload it, and confirm that nothing is
     retained and no actions are shown.
