@@ -44,7 +44,7 @@ _crate setObjectTextureGlobal ["tin_label", _path + "label_762x54_sniper_co.paa"
 
 `pack_1` is the first to go: top layer first, then along the tin. The memory points `pack_1` to
 `pack_N` are on top of the packets. Each source needs an entry in the object's config. `addon_config.py` writes
-them to `addons/ammo/CfgVehicles.hpp`:
+them to `addons/ammo/CfgVehicles_soviet.hpp`:
 
 ```cpp
 class AnimationSources {
@@ -111,7 +111,7 @@ After `--`: `--no-textures` (needs the PNG textures of an earlier build) and `--
 only a share, to run several side by side. `--only=tin_taped,tin_stages` renders just these pictures.
 
 **Another caliber:** add it to `PACKING` in `geometry.py`, its lettering to `LABELS` in `textures.py` and its
-name to `addon_config.py`, which writes `addons/ammo/CfgVehicles.hpp`.
+name to `addon_config.py`, which writes `addons/ammo/CfgVehicles_soviet.hpp`.
 The build stops when packets x rounds don't match the count on the label.
 The test mission has its own list of calibers in `.hemtt/missions/tintest.VR/init.sqf`.
 

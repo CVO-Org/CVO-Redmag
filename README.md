@@ -14,18 +14,18 @@ Reloading stays as fast as vanilla. Refilling, unloading, repacking and belt lin
 ## Features
 - **Empty magazines:** reloading over an empty magazine, or dragging one out of a weapon in the inventory, gives you an Empty. A new magazine always needs an Empty or a partial magazine.
 - **Loose rounds in packs:** boxes and stripper clips sized after real packaging, with combine and split actions.
-- **Refill, unload, swap load and repack:** from the ACE self-menu and the inventory context menu. Replaces ACE Magazine Repack, so repacking never destroys magazines.
+- **Ammunition** in the ACE self-menu opens the management dialog. Select a batch to refill, unload or repack, or manage loose packs. Expand the action for individual operations or double-click a carried item in inventory. Repacking lives in the dialog only.
 - **Mixed ball and tracer magazines:** filled from both cartridges in the magazine's tracer ratio. Unloading returns exactly what went in.
-- **Belts:** link, unlink and join belts from loose rounds, and load or unload box magazines. Replaces ACE assisted belt linking.
+- **Machine-gun belts** — use the ACE Ammunition menu to link, unlink or join segments and load or unload boxes. The Mk200, LIM-85 and Zafir use boxes. The Navid and SPMG load the belt directly. Link from carried packs or use a nearby ammo can. A mixed belt can draw from two cans. The link option appears when you or a squadmate carries a compatible weapon. ACE assisted belt linking is disabled.
 - **Ammo cans:** placeable containers set up in Eden, shared by everyone nearby. They can be dragged, carried and loaded as ACE cargo.
-- **ACE Arsenal tab** with every CVO Redmag item for the active ammo mode.
+- **ACE Arsenal tab** with empty bodies, loose belt segments and packs for the active ammo mode. Direct belts appear with weapon magazines.
 
 ## Ammo modes
 A server setting, fixed for the mission. It decides how finely loose rounds are told apart; magazines themselves never change.
 
 | Mode | Rounds told apart by | Example |
 |------|---------------------|---------|
-| **Complex** | Cartridge | M855 and M855A1 magazines use different rounds. |
+| **Complex** | Cartridge | Ball and tracer rounds are tracked separately. |
 | **Basic** (default) | Caliber | All 5.56×45 magazines use *5.56×45* rounds. |
 | **Simple** | Category | 5.56×45 and 5.45×39 both use *intermediate* rounds. |
 
@@ -34,6 +34,13 @@ A server setting, fixed for the mission. It decides how finely loose rounds are 
 - [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057)
 
 Applies to players only. AI and units a Zeus is remote-controlling keep vanilla behaviour.
+
+## Local verification
+
+The [VR regression mission](tests/m3_actions.md) runs with Arma 3, CBA and ACE.
+It covers inventory actions, ammunition cans, belts, vanilla magazine mappings
+and the ACE Arsenal. The [multiplayer checklist](tests/m4_cans.md) covers
+simultaneous access, disconnects and joining an active mission.
 
 ## Documentation
 The design documents are in [`docs/`](docs/):

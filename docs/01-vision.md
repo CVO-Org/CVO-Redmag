@@ -54,7 +54,7 @@ between fights matter, and to give logistics roles something to do.
 | ACE Arsenal | A custom CVO Redmag tab with all the mod's items. Packs that don't belong to the active mode are hidden. |
 | Unload magazines | Rounds go back into packs. The Empty is kept. |
 | Repack magazines | Replaces ACE Magazine Repack: merges partial magazines, and every magazine it empties becomes an Empty. |
-| Ammo-type conversion | Load any same-caliber cartridge into an Empty, and the result is the matching magazine class (ball → tracer, etc.). |
+| Changing loads | Unload first, then select a mapped load for the Empty, and the result is the matching magazine class (ball → tracer, etc.). |
 | Mixed magazines | Magazine classes that mix ball and tracer are filled from **both** ball and tracer rounds, in the class's ratio. There is no separate "mixed" cartridge. |
 | Belts | Link loose rounds into a belt (no link items needed). Unlink a belt. Join belt segments. Load a belt into a box body. |
 | Ammo cans | World containers with large round counts and ACE interactions. Eden-configurable. |
@@ -76,7 +76,7 @@ between fights matter, and to give logistics roles something to do.
 
 ## Success criteria
 
-- A full vanilla infantry loadout works end to end: retain, refill, unload, convert, belts.
+- A full vanilla infantry loadout works end to end: retain, refill, unload, repack, belts.
 - No measurable frame-time cost while not performing an action.
 - Disabling the mod leaves a loadout that is still valid. Empties and packs simply become
   inert items.
