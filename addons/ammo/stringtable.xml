@@ -1,0 +1,761 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="CVO Redmag">
+    <Package name="Ammo">
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_5_56_mm_SDAR_magazine">
+            <English>Empty 5.56 mm SDAR magazine.</English>
+            <Ukrainian>Порожній магазин SDAR 5.56 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_5_56_mm_belt_box">
+            <English>Empty 5.56 mm belt box.</English>
+            <Ukrainian>Порожній короб для стрічки 5.56 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_5_56_mm_drum_magazine">
+            <English>Empty 5.56 mm drum magazine.</English>
+            <Ukrainian>Порожній барабанний магазин 5.56 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_5_56_mm_magazine">
+            <English>Empty 5.56 mm magazine.</English>
+            <Ukrainian>Порожній магазин 5.56 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_6_5_mm_belt_box">
+            <English>Empty 6.5 mm belt box.</English>
+            <Ukrainian>Порожній короб для стрічки 6.5 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_6_5_mm_caseless_magazine">
+            <English>Empty 6.5 mm caseless magazine.</English>
+            <Ukrainian>Порожній магазин для безгільзових набоїв 6.5 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_6_5_mm_magazine">
+            <English>Empty 6.5 mm magazine.</English>
+            <Ukrainian>Порожній магазин 6.5 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_7_62_mm_belt_box">
+            <English>Empty 7.62 mm belt box.</English>
+            <Ukrainian>Порожній короб для стрічки 7.62 мм.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_magazine">
+            <English>Empty magazine.</English>
+            <Ukrainian>Порожній магазин.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_rifle_magazine">
+            <English>Empty rifle magazine.</English>
+            <Ukrainian>Порожній гвинтівковий магазин.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Empty_shotgun_magazine">
+            <English>Empty shotgun magazine.</English>
+            <Ukrainian>Порожній магазин для рушниці.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_LIM_85">
+            <English>Linked rounds for a LIM-85 ammunition box.</English>
+            <Ukrainian>Стрічка з набоїв для короба LIM-85.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_LIM_85Tracer">
+            <English>Linked tracer rounds for a LIM-85 ammunition box.</English>
+            <Ukrainian>Стрічка з трасувальних набоїв для короба LIM-85.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Mk200">
+            <English>Linked rounds for a Mk200 ammunition box.</English>
+            <Ukrainian>Стрічка з набоїв для короба Mk200.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Mk200Tracer">
+            <English>Linked tracer rounds for a Mk200 ammunition box.</English>
+            <Ukrainian>Стрічка з трасувальних набоїв для короба Mk200.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_Zafir">
+            <English>Linked rounds for a Zafir ammunition box.</English>
+            <Ukrainian>Стрічка з набоїв для короба Zafir.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Desc_ZafirTracer">
+            <English>Linked tracer rounds for a Zafir ammunition box.</English>
+            <Ukrainian>Стрічка з трасувальних набоїв для короба Zafir.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_127x108">
+            <English>12.7×108 mm</English>
+            <Ukrainian>12.7×108 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_127x108_apds">
+            <English>12.7×108 mm APDS</English>
+            <Ukrainian>12.7×108 мм APDS</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_127x108_ball">
+            <English>12.7×108 mm Ball</English>
+            <Ukrainian>12.7×108 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_127x54">
+            <English>12.7×54 mm</English>
+            <Ukrainian>12.7×54 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_127x54_ball">
+            <English>12.7×54 mm Ball</English>
+            <Ukrainian>12.7×54 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_338">
+            <English>.338 Lapua Magnum</English>
+            <Ukrainian>.338 Lapua Magnum</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_338_ball">
+            <English>.338 Lapua Magnum Ball</English>
+            <Ukrainian>.338 Lapua Magnum звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_338nm">
+            <English>.338 Norma Magnum</English>
+            <Ukrainian>.338 Norma Magnum</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_338nm_ball">
+            <English>.338 Norma Magnum Ball</English>
+            <Ukrainian>.338 Norma Magnum звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_338nm_tracer">
+            <English>.338 Norma Magnum Tracer</English>
+            <Ukrainian>.338 Norma Magnum трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_408">
+            <English>.408 CheyTac</English>
+            <Ukrainian>.408 CheyTac</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_408_ball">
+            <English>.408 CheyTac Ball</English>
+            <Ukrainian>.408 CheyTac звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_45acp">
+            <English>.45 ACP</English>
+            <Ukrainian>.45 ACP</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_45acp_ball">
+            <English>.45 ACP Ball</English>
+            <Ukrainian>.45 ACP звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_45acp_tracer">
+            <English>.45 ACP Tracer</English>
+            <Ukrainian>.45 ACP трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_50bw">
+            <English>.50 Beowulf</English>
+            <Ukrainian>.50 Beowulf</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_50bw_ball">
+            <English>.50 Beowulf Ball</English>
+            <Ukrainian>.50 Beowulf звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_545x39">
+            <English>5.45×39 mm</English>
+            <Ukrainian>5.45×39 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_545x39_ball">
+            <English>5.45×39 mm Ball</English>
+            <Ukrainian>5.45×39 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_545x39_tracer">
+            <English>5.45×39 mm Tracer</English>
+            <Ukrainian>5.45×39 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_556_ball">
+            <English>5.56 mm Ball</English>
+            <Ukrainian>5.56 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_556_dual">
+            <English>5.56 mm Dual Purpose</English>
+            <Ukrainian>5.56 мм подвійного призначення</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_556_tracer">
+            <English>5.56 mm Tracer</English>
+            <Ukrainian>5.56 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_556x45">
+            <English>5.56×45 mm</English>
+            <Ukrainian>5.56×45 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_570x28">
+            <English>5.7×28 mm</English>
+            <Ukrainian>5.7×28 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_570x28_ball">
+            <English>5.7×28 mm Ball</English>
+            <Ukrainian>5.7×28 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_580x42">
+            <English>5.8×42 mm</English>
+            <Ukrainian>5.8×42 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_580x42_ball">
+            <English>5.8×42 mm Ball</English>
+            <Ukrainian>5.8×42 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_580x42_tracer">
+            <English>5.8×42 mm Tracer</English>
+            <Ukrainian>5.8×42 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_65_ball">
+            <English>6.5 mm Caseless Ball</English>
+            <Ukrainian>6.5 мм безгільзові звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_65_tracer">
+            <English>6.5 mm Caseless Tracer</English>
+            <Ukrainian>6.5 мм безгільзові трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_65c_ball">
+            <English>6.5 mm Ball</English>
+            <Ukrainian>6.5 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_65x39">
+            <English>6.5×39 mm Caseless</English>
+            <Ukrainian>6.5×39 мм безгільзові</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_65x39_cased">
+            <English>6.5×39 mm</English>
+            <Ukrainian>6.5×39 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762_ball">
+            <English>7.62×51 mm Ball</English>
+            <Ukrainian>7.62×51 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762r_ball">
+            <English>7.62×54 mm R Ball</English>
+            <Ukrainian>7.62×54 мм R звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762r_tracer">
+            <English>7.62×54 mm R Tracer</English>
+            <Ukrainian>7.62×54 мм R трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762x39">
+            <English>7.62×39 mm</English>
+            <Ukrainian>7.62×39 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762x39_ball">
+            <English>7.62×39 mm Ball</English>
+            <Ukrainian>7.62×39 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762x39_tracer">
+            <English>7.62×39 mm Tracer</English>
+            <Ukrainian>7.62×39 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762x51">
+            <English>7.62×51 mm</English>
+            <Ukrainian>7.62×51 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_762x54">
+            <English>7.62×54 mm R</English>
+            <Ukrainian>7.62×54 мм R</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_93x64">
+            <English>9.3×64 mm</English>
+            <Ukrainian>9.3×64 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_93x64_ball">
+            <English>9.3×64 mm Ball</English>
+            <Ukrainian>9.3×64 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_93x64_tracer">
+            <English>9.3×64 mm Tracer</English>
+            <Ukrainian>9.3×64 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_9x21">
+            <English>9×21 mm</English>
+            <Ukrainian>9×21 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_9x21_ball">
+            <English>9×21 mm Ball</English>
+            <Ukrainian>9×21 мм звичайні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_9x21_tracer">
+            <English>9×21 mm Tracer</English>
+            <Ukrainian>9×21 мм трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_antimateriel">
+            <English>Anti-materiel rounds</English>
+            <Ukrainian>Великокаліберні набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_gauge12">
+            <English>12 gauge</English>
+            <Ukrainian>12 калібр</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_gauge12_pellets">
+            <English>12 Gauge Pellets</English>
+            <Ukrainian>12 калібр дріб</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_gauge12_slug">
+            <English>12 Gauge Slug</English>
+            <Ukrainian>12 калібр куля</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_intermediate">
+            <English>Intermediate rounds</English>
+            <Ukrainian>Проміжні набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_pistol">
+            <English>Pistol rounds</English>
+            <Ukrainian>Пістолетні набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_rifle">
+            <English>Rifle rounds</English>
+            <Ukrainian>Гвинтівкові набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_Type_shotgun">
+            <English>Shotgun shells</English>
+            <Ukrainian>Дробові набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_m249">
+            <English>5.56 mm LIM-85 Belt</English>
+            <Ukrainian>Стрічка LIM-85 5.56 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_m249_tracer">
+            <English>5.56 mm LIM-85 Tracer Belt</English>
+            <Ukrainian>Трасувальна стрічка LIM-85 5.56 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_mk200">
+            <English>6.5 mm Mk200 Belt</English>
+            <Ukrainian>Стрічка Mk200 6.5 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_mk200_tracer">
+            <English>6.5 mm Mk200 Tracer Belt</English>
+            <Ukrainian>Трасувальна стрічка Mk200 6.5 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_zafir">
+            <English>7.62 mm Zafir Belt</English>
+            <Ukrainian>Стрічка Zafir 7.62 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_belt_zafir_tracer">
+            <English>7.62 mm Zafir Tracer Belt</English>
+            <Ukrainian>Трасувальна стрічка Zafir 7.62 мм</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_acp15">
+            <English>Empty .45 ACP Magazine (15)</English>
+            <Ukrainian>Порожній магазин .45 ACP (15)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_acp25">
+            <English>Empty .45 ACP Magazine (25)</English>
+            <Ukrainian>Порожній магазин .45 ACP (25)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_acp8">
+            <English>Empty .45 ACP Magazine (8)</English>
+            <Ukrainian>Порожній магазин .45 ACP (8)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_ak7430">
+            <English>Empty 5.45 mm Magazine (30)</English>
+            <Ukrainian>Порожній магазин 5.45 мм (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm30">
+            <English>Empty 7.62 mm Magazine (30)</English>
+            <Ukrainian>Порожній магазин 7.62 мм (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm30_ak12">
+            <English>Empty 7.62 mm AK12 Magazine (30)</English>
+            <Ukrainian>Порожній магазин 7.62 мм AK12 (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm30_arid">
+            <English>Empty 7.62 mm ARID Magazine (30)</English>
+            <Ukrainian>Порожній магазин 7.62 мм ARID (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm30_lush">
+            <English>Empty 7.62 mm LUSH Magazine (30)</English>
+            <Ukrainian>Порожній магазин 7.62 мм LUSH (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm75">
+            <English>Empty 7.62 mm Magazine (75)</English>
+            <Ukrainian>Порожній магазин 7.62 мм (75)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm75_ak12">
+            <English>Empty 7.62 mm AK12 Magazine (75)</English>
+            <Ukrainian>Порожній магазин 7.62 мм AK12 (75)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm75_arid">
+            <English>Empty 7.62 mm ARID Magazine (75)</English>
+            <Ukrainian>Порожній магазин 7.62 мм ARID (75)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_akm75_lush">
+            <English>Empty 7.62 mm LUSH Magazine (75)</English>
+            <Ukrainian>Порожній магазин 7.62 мм LUSH (75)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_bw10">
+            <English>Empty .50 Beowulf Magazine (10)</English>
+            <Ukrainian>Порожній магазин .50 Beowulf (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_car100">
+            <English>Empty 5.8 mm Magazine (100)</English>
+            <Ukrainian>Порожній магазин 5.8 мм (100)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_car100_ghex">
+            <English>Empty 5.8 mm GHEX Magazine (100)</English>
+            <Ukrainian>Порожній магазин 5.8 мм GHEX (100)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_car100_hex">
+            <English>Empty 5.8 mm HEX Magazine (100)</English>
+            <Ukrainian>Порожній магазин 5.8 мм HEX (100)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_car30">
+            <English>Empty 5.8 mm Magazine (30)</English>
+            <Ukrainian>Порожній магазин 5.8 мм (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_cmr20">
+            <English>Empty CMR-76 Magazine (20)</English>
+            <Ukrainian>Порожній магазин CMR-76 (20)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_cyrus10">
+            <English>Empty Cyrus Magazine (10)</English>
+            <Ukrainian>Порожній магазин Cyrus (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_gauge12_15">
+            <English>Empty 12 Gauge Magazine (15)</English>
+            <Ukrainian>Порожній магазин 12 калібр (15)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_gauge12_2">
+            <English>Empty 12 Gauge Magazine (2)</English>
+            <Ukrainian>Порожній магазин 12 калібр (2)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_gauge12_6">
+            <English>Empty 12 Gauge Magazine (6)</English>
+            <Ukrainian>Порожній магазин 12 калібр (6)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_katiba30">
+            <English>Empty Katiba Magazine (30)</English>
+            <Ukrainian>Порожній магазин Katiba (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_lynx5">
+            <English>Empty 12.7×108 mm Magazine (5)</English>
+            <Ukrainian>Порожній магазин 12.7×108 мм (5)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_m249box200">
+            <English>Empty 5.56 mm Box (200)</English>
+            <Ukrainian>Порожній короб 5.56 мм (200)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_m320_7">
+            <English>Empty .408 CheyTac Magazine (7)</English>
+            <Ukrainian>Порожній магазин .408 CheyTac (7)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mar10">
+            <English>Empty .338 Lapua Magnum Magazine (10)</English>
+            <Ukrainian>Порожній магазин .338 Lapua Magnum (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mk14_10">
+            <English>Empty Mk14 Magazine (10)</English>
+            <Ukrainian>Порожній магазин Mk14 (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mk200box200">
+            <English>Empty 6.5 mm Box (200)</English>
+            <Ukrainian>Порожній короб 6.5 мм (200)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_msbs30">
+            <English>Empty Promet Magazine (30)</English>
+            <Ukrainian>Порожній магазин Promet (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx100">
+            <English>Empty MX Magazine (100)</English>
+            <Ukrainian>Порожній магазин MX (100)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx100_black">
+            <English>Empty MX Magazine (100, Black)</English>
+            <Ukrainian>Порожній магазин MX (100, чорний)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx100_khaki">
+            <English>Empty MX Magazine (100, Khaki)</English>
+            <Ukrainian>Порожній магазин MX (100, хакі)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx30">
+            <English>Empty MX Magazine (30)</English>
+            <Ukrainian>Порожній магазин MX (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx30_black">
+            <English>Empty MX Magazine (30, Black)</English>
+            <Ukrainian>Порожній магазин MX (30, чорний)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_mx30_khaki">
+            <English>Empty MX Magazine (30, Khaki)</English>
+            <Ukrainian>Порожній магазин MX (30, хакі)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_nato10">
+            <English>Empty 7.62 mm Magazine (10)</English>
+            <Ukrainian>Порожній магазин 7.62 мм (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_nato20">
+            <English>Empty Nato20 Magazine (20)</English>
+            <Ukrainian>Порожній магазин Nato20 (20)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_p90_50">
+            <English>Empty 5.7×28 mm Magazine (50)</English>
+            <Ukrainian>Порожній магазин 5.7×28 мм (50)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_pdw30">
+            <English>Empty 9 mm PDW Magazine (30)</English>
+            <Ukrainian>Порожній магазин 9 мм PDW (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_pistol10">
+            <English>Empty 9 mm Magazine (10)</English>
+            <Ukrainian>Порожній магазин 9 мм (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_pistol17">
+            <English>Empty 9 mm Magazine (17)</English>
+            <Ukrainian>Порожній магазин 9 мм (17)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_rahim10">
+            <English>Empty Rahim10 Magazine (10)</English>
+            <Ukrainian>Порожній магазин Rahim10 (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_sdar20">
+            <English>Empty SDAR Magazine (20)</English>
+            <Ukrainian>Порожній магазин SDAR (20)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_smg30">
+            <English>Empty 9 mm SMG Magazine (30)</English>
+            <Ukrainian>Порожній магазин 9 мм SMG (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_stanag30">
+            <English>Empty STANAG Magazine (30)</English>
+            <Ukrainian>Порожній магазин STANAG (30)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_stanag30_sand">
+            <English>Empty STANAG Magazine (30, Sand)</English>
+            <Ukrainian>Порожній магазин STANAG (30, пісочний)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_stanag_drum150">
+            <English>Empty 5.56 mm Drum (150)</English>
+            <Ukrainian>Порожній барабан 5.56 мм (150)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_stanag_drum150_green">
+            <English>Empty 5.56 mm Drum (150, Green)</English>
+            <Ukrainian>Порожній барабан 5.56 мм (150, зелений)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_stanag_drum150_sand">
+            <English>Empty 5.56 mm Drum (150, Sand)</English>
+            <Ukrainian>Порожній барабан 5.56 мм (150, пісочний)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_viper10">
+            <English>Empty 12.7×54 mm Magazine (10)</English>
+            <Ukrainian>Порожній магазин 12.7×54 мм (10)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_empty_zafir150">
+            <English>Empty Zafir Box (150)</English>
+            <Ukrainian>Порожній короб Zafir (150)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_127x108_apds_box10">
+            <English>12.7×108 mm APDS (Box)</English>
+            <Ukrainian>12.7×108 мм APDS (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_127x108_ball_box10">
+            <English>12.7×108 mm BALL (Box)</English>
+            <Ukrainian>12.7×108 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_127x108_box10">
+            <English>12.7×108 mm (Box)</English>
+            <Ukrainian>12.7×108 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_127x54_ball_box10">
+            <English>12.7×54 mm BALL (Box)</English>
+            <Ukrainian>12.7×54 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_127x54_box10">
+            <English>12.7×54 mm (Box)</English>
+            <Ukrainian>12.7×54 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_338_ball_box10">
+            <English>.338 Lapua Magnum BALL (Box)</English>
+            <Ukrainian>.338 Lapua Magnum звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_338_box10">
+            <English>.338 Lapua Magnum (Box)</English>
+            <Ukrainian>.338 Lapua Magnum (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_338nm_ball_box20">
+            <English>.338 NM Ball (Box)</English>
+            <Ukrainian>.338 NM звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_338nm_box20">
+            <English>.338 NM (Box)</English>
+            <Ukrainian>.338 NM (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_338nm_tracer_box20">
+            <English>.338 NM Tracer (Box)</English>
+            <Ukrainian>.338 NM трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_408_ball_box10">
+            <English>.408 CheyTac BALL (Box)</English>
+            <Ukrainian>.408 CheyTac звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_408_box10">
+            <English>.408 CheyTac (Box)</English>
+            <Ukrainian>.408 CheyTac (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_45acp_ball_box50">
+            <English>.45 ACP Ball (Box)</English>
+            <Ukrainian>.45 ACP звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_45acp_box50">
+            <English>.45 ACP (Box)</English>
+            <Ukrainian>.45 ACP (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_45acp_tracer_box50">
+            <English>.45 ACP Tracer (Box)</English>
+            <Ukrainian>.45 ACP трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_50bw_ball_box10">
+            <English>.50 Beowulf BALL (Box)</English>
+            <Ukrainian>.50 Beowulf звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_50bw_box10">
+            <English>.50 Beowulf (Box)</English>
+            <Ukrainian>.50 Beowulf (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_545x39_ball_box20">
+            <English>5.45 mm Ball (Box)</English>
+            <Ukrainian>5.45 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_545x39_box20">
+            <English>5.45 mm (Box)</English>
+            <Ukrainian>5.45 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_545x39_tracer_box20">
+            <English>5.45 mm Tracer (Box)</English>
+            <Ukrainian>5.45 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556_ball_box20">
+            <English>5.56 mm Ball (Box)</English>
+            <Ukrainian>5.56 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556_ball_clip10">
+            <English>5.56 mm Ball (Stripper Clip)</English>
+            <Ukrainian>5.56 мм звичайні (обойма)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556_dual_box20">
+            <English>5.56 mm Dual Purpose (Box)</English>
+            <Ukrainian>5.56 мм подвійного призначення (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556_tracer_box20">
+            <English>5.56 mm Tracer (Box)</English>
+            <Ukrainian>5.56 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556x45_box20">
+            <English>5.56x45 mm (Box)</English>
+            <Ukrainian>5.56x45 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_556x45_clip10">
+            <English>5.56×45 mm (Stripper Clip)</English>
+            <Ukrainian>5.56×45 мм (обойма)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_570x28_ball_box10">
+            <English>5.7×28 mm BALL (Box)</English>
+            <Ukrainian>5.7×28 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_570x28_box10">
+            <English>5.7×28 mm (Box)</English>
+            <Ukrainian>5.7×28 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_580x42_ball_box20">
+            <English>5.8 mm Ball (Box)</English>
+            <Ukrainian>5.8 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_580x42_box20">
+            <English>5.8 mm (Box)</English>
+            <Ukrainian>5.8 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_580x42_tracer_box20">
+            <English>5.8 mm Tracer (Box)</English>
+            <Ukrainian>5.8 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_65_ball_box20">
+            <English>6.5 mm Caseless Ball (Box)</English>
+            <Ukrainian>6.5 мм безгільзові звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_65_tracer_box20">
+            <English>6.5 mm Caseless Tracer (Box)</English>
+            <Ukrainian>6.5 мм безгільзові трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_65c_ball_box20">
+            <English>6.5 mm Ball (Box)</English>
+            <Ukrainian>6.5 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_65x39_box20">
+            <English>6.5×39 mm Caseless (Box)</English>
+            <Ukrainian>6.5×39 мм безгільзові (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_65x39_cased_box20">
+            <English>6.5×39 mm (Box)</English>
+            <Ukrainian>6.5×39 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762_ball_box20">
+            <English>7.62 mm NATO Ball (Box)</English>
+            <Ukrainian>7.62 мм NATO звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762r_ball_box20">
+            <English>7.62 mm R Ball (Box)</English>
+            <Ukrainian>7.62 мм R звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762r_tracer_box20">
+            <English>7.62 mm R Tracer (Box)</English>
+            <Ukrainian>7.62 мм R трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762x39_ball_box20">
+            <English>7.62 mm Ball (Box)</English>
+            <Ukrainian>7.62 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762x39_box20">
+            <English>7.62 mm (Box)</English>
+            <Ukrainian>7.62 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762x39_tracer_box20">
+            <English>7.62 mm Tracer (Box)</English>
+            <Ukrainian>7.62 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762x51_box20">
+            <English>7.62 mm NATO (Box)</English>
+            <Ukrainian>7.62 мм NATO (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_762x54_box20">
+            <English>7.62×54 mm R (Box)</English>
+            <Ukrainian>7.62×54 мм R (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_93x64_ball_box20">
+            <English>9.3 mm Ball (Box)</English>
+            <Ukrainian>9.3 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_93x64_box20">
+            <English>9.3 mm (Box)</English>
+            <Ukrainian>9.3 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_93x64_tracer_box20">
+            <English>9.3 mm Tracer (Box)</English>
+            <Ukrainian>9.3 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_9x21_ball_box50">
+            <English>9 mm Ball (Box)</English>
+            <Ukrainian>9 мм звичайні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_9x21_box50">
+            <English>9 mm (Box)</English>
+            <Ukrainian>9 мм (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_9x21_tracer_box50">
+            <English>9 mm Tracer (Box)</English>
+            <Ukrainian>9 мм трасувальні (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_antimateriel_box10">
+            <English>Anti-materiel rounds (Box)</English>
+            <Ukrainian>Великокаліберні набої (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_gauge12_box25">
+            <English>12 Gauge (Box)</English>
+            <Ukrainian>12 калібр (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_gauge12_pellets_box25">
+            <English>12 Gauge Pellets (Box)</English>
+            <Ukrainian>12 калібр дріб (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_gauge12_slug_box25">
+            <English>12 Gauge Slug (Box)</English>
+            <Ukrainian>12 калібр куля (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_intermediate_box30">
+            <English>Intermediate rounds (Box)</English>
+            <Ukrainian>Проміжні набої (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_pistol_box50">
+            <English>Pistol rounds (Box)</English>
+            <Ukrainian>Пістолетні набої (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_rifle_box20">
+            <English>Rifle rounds (Box)</English>
+            <Ukrainian>Гвинтівкові набої (коробка)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_ammo_pack_shotgun_box25">
+            <English>Shotgun shells (Box)</English>
+            <Ukrainian>Дробові набої (коробка)</Ukrainian>
+        </Key>
+    </Package>
+</Project>

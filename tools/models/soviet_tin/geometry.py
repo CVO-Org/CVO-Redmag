@@ -276,7 +276,14 @@ def pack_order(caliber):
 
 def pack_points(caliber):
     """Middle of the top of each packet, for the memory LOD."""
-    h = PACKING[caliber]["size"][2] if PACKING[caliber]["kind"] < 2 else 17.7
+    if PACKING[caliber]["kind"] == 2:       # over those of the five cartridges that lie on top
+        out = {}
+        for n in range(0, len(ROUNDS), 5):
+            top = max(r[1] for r in ROUNDS[n:n + 5])
+            xs = [r[0] for r in ROUNDS[n:n + 5] if r[1] == top]
+            out[f"pack_{n // 5 + 1}"] = (sum(xs) / len(xs) * MM, 0, FLOOR_Z + (top * 17.7 + 21.8) * MM)
+        return out
+    h = PACKING[caliber]["size"][2]
     return {f"pack_{n + 1}": (i[0] * MM, i[1] * MM, FLOOR_Z + (i[5] if len(i) > 5 else (i[4] + 1) * h) * MM)
             for n, i in enumerate(pack_order(caliber))}
 
@@ -433,6 +440,22 @@ def prism(hx, hy, r, z0, z1, segs=1):
     for i in range(1, n - 1):
         m.add([(*pts[0], z1), (*pts[i], z1), (*pts[i + 1], z1)], [(0, 0)] * 3, "", "")
         m.add([(*pts[0], z0), (*pts[i + 1], z0), (*pts[i], z0)], [(0, 0)] * 3, "", "")
+    return m
+
+
+def tube(profile, segs=2):
+    """Closed ring within the thickness of the tin's wall, for the shadow of an open tin.
+    profile: (z, offset outside, offset inside) from the bottom to the top."""
+    m = Mesh()
+    a, b = ([[(*p, z) for p in ring(HX, HY, CORNER, segs, row[k], mids=False)[0]] for z, *row in profile] for k in (0, 1))
+    n = len(a[0])
+    for i in range(n):
+        j = (i + 1) % n
+        quads = [[a[-1][i], a[-1][j], b[-1][j], b[-1][i]], [a[0][j], a[0][i], b[0][i], b[0][j]]]
+        for k in range(len(profile) - 1):
+            quads += [[a[k][i], a[k][j], a[k + 1][j], a[k + 1][i]], [b[k][j], b[k][i], b[k + 1][i], b[k + 1][j]]]
+        for quad in quads:
+            m.add(quad, [(0, 0)] * 4, "", "")
     return m
 
 

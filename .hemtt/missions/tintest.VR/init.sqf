@@ -9,6 +9,7 @@ private _calibers = ["762x54", "545x39", "762x39", "9x18", "9x19", "9x39", "9x39
 private _origin = [2000, 2000, 0];
 tintest_tins = [];
 tintest_crates = [];
+tintest_missing = 0;
 
 // number of packets, from the config
 tintest_fnc_packs = {
@@ -44,7 +45,10 @@ tintest_fnc_place = {
     private _object = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
     _object setDir _dir;
     _object setPosATL _pos;
-    if (isNull _object) then { diag_log text format ["[tintest] FAILED: could not create %1", _class] };
+    if (isNull _object) then {
+        tintest_missing = tintest_missing + 1;
+        diag_log text format ["[tintest] FAILED: could not create %1", _class];
+    };
     _object
 };
 
@@ -111,7 +115,7 @@ player addAction ["<t color='#ffcc66'>All: open or close the crates</t>", {
 [] spawn {
     private _tin = tintest_tins select 0;
     private _crate = tintest_crates select 0;
-    private _failed = 0;
+    private _failed = tintest_missing;
     private _check = {
         params ["_what", "_object", "_source", "_expected"];
         private _phase = _object animationSourcePhase _source;

@@ -1,0 +1,6 @@
+class Header {
+    gameType = Coop;
+    minPlayers = 1;
+    maxPlayers = 3;
+};
+disabledAI = 1;

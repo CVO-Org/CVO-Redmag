@@ -11,8 +11,15 @@ All items and magazine mappings of CVO Redmag. No code. The schema is in
 | `CfgWeapons.hpp` | Empty items |
 | `script_component.hpp` | `CVO_SINGLE`, `CVO_MIX`, `CVO_PREFERRED`, `CVO_PACK`, `CVO_EMPTY` macros |
 
-The survey below was made with [`tools/config_generator`](../../tools/config_generator/README.md)
+The current registry covers 19 calibers. The [VR coverage check](../../tests/m3.VR/m6_coverage.sqf)
+uses the installed game and active compatibility patches. It reports mapped,
+excluded and missing classes. The [ammo can table](../../docs/06-ammo-cans.md)
+lists capacities and provisional round weights for each caliber.
+
+The original survey below was made with [`tools/config_generator`](../../tools/config_generator/README.md)
 from the vanilla `weapons_f*` PBOs (Arma 3 2.18, all DLC).
+
+The survey describes the original vanilla configuration. Effective tracer values can change after other addons load, including on 30-round MX magazines.
 
 ## Coverage
 
@@ -96,10 +103,12 @@ All vanilla infantry magazines with `tracersEvery ≥ 2`:
 | `cvo_redmag_pack_556_tracer_box20` | `556_tracer` | 20 | 6 | M856 tracer, 20-round carton; every tracer colour |
 | `cvo_redmag_pack_556_dual_box20` | `556_dual` | 20 | 6 | Fictional; packed like ball |
 | `cvo_redmag_pack_556x45_box20` / `_clip10` | `556x45` | 20 / 10 | 6 / 3 | As M855 |
-| `cvo_redmag_pack_65_ball_box20` / `cvo_redmag_pack_65_tracer_box20` | `65_ball` / `65_tracer` | 20 | 6 | Fictional; 6.5 Grendel 20-round box, lighter without cases |
-| `cvo_redmag_pack_65x39_box20` | `65x39` | 20 | 6 | As above |
+| `cvo_redmag_pack_65_ball_box20` / `cvo_redmag_pack_65_tracer_box20` | `65_ball` / `65_tracer` | 20 | 7 | Fictional; 6.5 Grendel 20-round box, lighter without cases |
+| `cvo_redmag_pack_65x39_box20` | `65x39` | 20 | 7 | As above |
 | `cvo_redmag_pack_65c_ball_box20` / `cvo_redmag_pack_65x39_cased_box20` | 6.5 cased | 20 | 8 | 6.5 Grendel, 20-round box (≈ 360 g) |
-| `cvo_redmag_pack_<category>_*` | categories | 50 / 30 / 20 / 10 / 25 | — | Gameplay sizes (no real-world packaging) |
+| `cvo_redmag_pack_<category>_*` | categories | 50 / 30 / 20 / 10 / 25 | 13 / 9 / 11 / 25 / 25 | Gameplay sizes (no real-world packaging) |
 
-Mass is in Arma units of about 45 g (ACE: 1 unit = 0.1 lb). Pack icons are placeholders
-(vanilla magazine icons) until M6.
+One Arma mass unit is about 45.36 g (ACE uses 0.1 lb). The M6 check compares
+each full pack with the provisional round weights in the ammo-can table and
+allows one mass unit for rounding and packaging. Partial packs keep the same
+mass as full packs. Pack icons use vanilla magazine artwork.

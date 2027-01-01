@@ -1,0 +1,84 @@
+#include "..\..\script_component.hpp"
+params ["_d",["_event",""],["_v",0]];
+disableSerialization;
+_d setVariable ["busy",true];
+private _u = _d getVariable "unit";
+private _can = _d getVariable "can";
+private _rows = _d getVariable "rows";
+private _s = [_can] call FUNC(canState);
+if (_s isEqualTo []) exitWith {_d closeDisplay 2};
+_s params ["_type","_count","","_inf","_cap","_held","_kg","","_locked"];
+private _accent = _d getVariable "accent";
+private _base = [0.12,0.13,0.14,1];
+private _deposit = _d getVariable ["deposit",false];
+if (_event in ["deposit","withdraw"]) then {_deposit = _event == "deposit"};
+_d setVariable ["deposit",_deposit];
+private _empty = !_inf && {_count == 0} && {_held == 0};
+private _groups = [_rows] call FUNC(canStock);
+private _sel = _d getVariable ["selectedPack",[_type,false]];
+if (_event == "stock" && {_v >= 0 && {_v < count _groups}}) then {_sel = (_groups select _v) select [0,2]};
+if (!_deposit) then {_sel = [_type,false]};
+if (_deposit && {_groups findIf {(_x select [0,2]) isEqualTo _sel && {_empty || {(_x select 0) == _type}}} < 0}) then {
+    private _i = _groups findIf {_empty || {(_x select 0) == _type}};
+    if (_i >= 0) then {_sel = (_groups select _i) select [0,2]};
+};
+_d setVariable ["selectedPack",_sel];
+_sel params ["_id","_clip"];
+private _playerCount = 0;
+private _list = _d displayCtrl 67;
+lbClear _list;
+{
+    _x params ["_key","_isClip","_n","","_class"];
+    private _i = _list lbAdd ((([_key] call FUNC(packInfo)) select 2) + (["",(" " + (localize "STR_cvo_redmag_core_Clip"))] select _isClip));
+    _list lbSetPicture [_i,getText (configFile >> "CfgMagazines" >> _class >> "picture")];
+    _list lbSetTextRight [_i,str _n];
+    if ((_x select [0,2]) isEqualTo _sel) then {_playerCount = _n; _list lbSetCurSel _i};
+    if (!(_deposit && {_empty}) && {_key != _type || {!_deposit && {_isClip}}}) then {_list lbSetColor [_i,[0.5,0.5,0.5,1]]};
+} forEach _groups;
+private _size = ([_id] call FUNC(packInfo)) select 1;
+private _amount = _d getVariable ["amount",_size];
+if (_event in ["stock","1 Box","deposit","withdraw"]) then {_amount = _size};
+if (_event in ["input","amount"]) then {_amount = _v};
+private _max = ([_u,_can,_rows,_deposit,_id,_clip,0] call FUNC(transferPlan)) select 1;
+if (_event == "Half") then {_amount = floor (_max/2)};
+if (_event == "Max") then {_amount = _max};
+_amount = (0 max _amount) min _max;
+_d setVariable ["amount",_amount];
+private _diff = [_amount,-_amount] select _deposit;
+// Vanilla supply boxes inherit a placeholder instead of a texture.
+private _picture = getText (configOf _can >> "picture");
+if (_picture == "" || {toLowerANSI _picture == "picturething"}) then {
+    private _pack = ([_type] call FUNC(packInfo)) select 0;
+    _picture = getText (configFile >> "CfgMagazines" >> _pack >> "picture");
+};
+(_d displayCtrl 60) ctrlSetText _picture;
+(_d displayCtrl 61) ctrlSetText getText (configOf _can >> "displayName");
+(_d displayCtrl 62) ctrlSetText (([_type] call FUNC(packInfo)) select 2);
+(_d displayCtrl 63) ctrlSetText format [(localize "STR_cvo_redmag_core_Weight"),[format [(localize "STR_cvo_redmag_core_CanCount"),_count,_cap],"∞"] select _inf,_kg toFixed 2];
+private _bar = _d displayCtrl 65;
+_bar ctrlSetPositionW (359*((_d getVariable "scale") select 0)*(1 min (_count/_cap)));
+_bar ctrlCommit 0;
+(_d displayCtrl 69) ctrlSetBackgroundColor ([_accent,_base] select _deposit);
+(_d displayCtrl 70) ctrlSetBackgroundColor ([_base,_accent] select _deposit);
+if (_event != "input" || {parseNumber ctrlText (_d displayCtrl 72) != _amount}) then {
+    (_d displayCtrl 72) ctrlSetText str _amount;
+};
+private _slider = _d displayCtrl 73;
+_slider sliderSetRange [0,_max max 1];
+_slider sliderSetSpeed [1,_size];
+_slider sliderSetPosition _amount;
+_slider ctrlEnable (_max > 0);
+(_d displayCtrl 77) ctrlSetText format [(localize "STR_cvo_redmag_core_PlayerCount"),_playerCount,_playerCount+_diff];
+(_d displayCtrl 78) ctrlSetText ( [format [(localize "STR_cvo_redmag_core_CanChange"),_count,_count-_diff],(localize "STR_cvo_redmag_core_CanInfinite")] select _inf);
+(_d displayCtrl 79) ctrlSetText ([(localize "STR_cvo_redmag_core_Withdraw"),(localize "STR_cvo_redmag_core_Deposit")] select _deposit);
+(_d displayCtrl 79) ctrlEnable (_amount > 0 && {!_locked} && {GVAR(pending) isEqualTo []});
+private _note = format [(localize "STR_cvo_redmag_core_TransferMax"),_max,_held];
+if (!_deposit && {GVAR(cans_drop) == 0} && {_max < ([_count-_held,_cap] select _inf)}) then {
+    _note = _note + "     " + (localize "STR_cvo_redmag_core_Space");
+};
+if (!_deposit && {GVAR(cans_drop) == 1}) then {_note = _note + "     " + (localize "STR_cvo_redmag_core_Drop")};
+if (([_type] call FUNC(resolveRoundType)) == "") then {_note = (localize "STR_cvo_redmag_core_Inactive")};
+if (_locked) then {_note = (localize "STR_cvo_redmag_core_Locked")};
+(_d displayCtrl 81) ctrlSetText _note;
+_d setVariable ["transferArgs",[_u,_can,_deposit,_id,_clip,_amount]];
+_d setVariable ["busy",false];

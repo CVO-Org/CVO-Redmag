@@ -155,15 +155,14 @@ private _fnc_readLoad = {
     } else {
         getNumber (_cfg >> "lastRoundsTracer")
     };
-    // tracerEvery 1 is all tracers: map that as a single tracer cartridge instead.
-    if (_every == 1 || {_every < 0} || {_last < 0}) exitWith {
-        PROBLEM_3("Magazine '%1': a mixed load needs tracerEvery 0 or at least 2 and lastRoundsTracer of at least 0 (got %2 and %3); skipped",_class,_every,_last);
+    if (_every < 0 || {_last < 0}) exitWith {
+        PROBLEM_1("Magazine '%1': negative tracer interval or final count; skipped",_class);
         []
     };
-    if (_every == 0 && {_last == 0}) exitWith {
-        PROBLEM_1("Magazine '%1': a mixed load with tracerEvery 0 and lastRoundsTracer 0 holds no tracers; skipped",_class);
-        []
+    if (_every == 1 || {_last >= getNumber (_cfg >> "count")}) exitWith {
+        [[_tracer, "", 0, 0], _caliber]
     };
+    if (_every == 0 && {_last == 0}) exitWith { [ [_cart, "", 0, 0], _caliber] };
     [[_cart, _tracer, _every, _last], _caliber]
 };
 
@@ -214,6 +213,7 @@ private _fnc_readLoad = {
 } forEach [[_categories, 1], [_calibers, 2], [_cartridges, 3]];  // index of packs[] in each entry
 
 // --- Magazines ----------------------------------------------------------------------------
+private _inheritedMismatches = [];
 private _candidates = createHashMap;    // "bodyId:loadKey" -> [[class, preferred], ...]
 {
     private _class = configName _x;
@@ -225,6 +225,17 @@ private _candidates = createHashMap;    // "bodyId:loadKey" -> [[class, preferre
     };
     (_bodies get _body) params ["_bodyCaliber", "_capacity"];
     private _count = getNumber (_x >> "count");
+    private _ammo = getText (_x >> "ammo");
+    private _ammoMatches = toLowerANSI _ammo in ((_calibers get _bodyCaliber) select 3);
+    // Compatibility addons may inherit a mapping while replacing count or ammo.
+    // Keep explicitly configured mistakes visible, but group inherited exclusions.
+    if (_count != _capacity || {!_ammoMatches}) then {
+        private _explicit = configProperties [_x, "configName _x in ['cvo_redmag_body','cvo_redmag_cartridge','cvo_redmag_tracerCartridge']", false];
+        if (_explicit isEqualTo []) then {
+            _inheritedMismatches pushBack _class;
+            continue;
+        };
+    };
     if (_count != _capacity) then {
         PROBLEM_4("Magazine '%1': count %2 does not match body '%3' capacity %4; skipped",_class,_count,_body,_capacity);
         continue;
@@ -236,8 +247,7 @@ private _candidates = createHashMap;    // "bodyId:loadKey" -> [[class, preferre
         PROBLEM_3("Magazine '%1': cartridge caliber '%2' does not match body caliber '%3'; skipped",_class,_caliber,_bodyCaliber);
         continue;
     };
-    private _ammo = getText (_x >> "ammo");
-    if !(toLowerANSI _ammo in ((_calibers get _caliber) select 3)) then {
+    if (!_ammoMatches) then {
         PROBLEM_3("Magazine '%1': ammo '%2' is not in caliber '%3' ammo[]; skipped",_class,_ammo,_caliber);
         continue;
     };
@@ -250,6 +260,10 @@ private _candidates = createHashMap;    // "bodyId:loadKey" -> [[class, preferre
     (_candidates getOrDefault [_key, [], true]) pushBack [_class, _preferred];
     (_bodyLoads getOrDefault [_body, [], true]) pushBackUnique _load;
 } forEach ("isText (_x >> 'cvo_redmag_body')" configClasses _cfgMagazines);
+
+if (_inheritedMismatches isNotEqualTo []) then {
+    INFO_2("Skipped %1 inherited magazine mappings with different ammo or capacity: %2",count _inheritedMismatches,_inheritedMismatches);
+};
 
 // Reverse lookup: the preferred class wins, otherwise the first in config order.
 {
@@ -267,6 +281,14 @@ private _candidates = createHashMap;    // "bodyId:loadKey" -> [[class, preferre
 } forEach _candidates;
 
 // --- Belt segments -------------------------------------------------------------------
+// A belt-only weapon uses its own magazine as the segment.
+{
+    _y params ["_body","_load"];
+    private _info = _bodies get _body;
+    if ((_info select 3) == "belt") then {
+        _beltToLoad set [_x,[_load,_info select 1]];
+    };
+} forEach _magToBodyLoad;
 {
     private _read = [_x] call _fnc_readLoad;
     if (_read isEqualTo []) then {continue};

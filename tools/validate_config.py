@@ -6,6 +6,21 @@ import re
 import ntpath
 import sys
 import argparse
+import xml.etree.ElementTree as ET
+
+
+def check_translations(filepath):
+    errors = 0
+    for key in ET.parse(filepath).iter("Key"):
+        english = key.findtext("English", "")
+        ukrainian = key.findtext("Ukrainian", "")
+        if not english.strip() or not ukrainian.strip():
+            print(f"{filepath} {key.get('ID')} needs English and Ukrainian text")
+            errors += 1
+        elif set(re.findall(r"%\d+", english)) != set(re.findall(r"%\d+", ukrainian)):
+            print(f"{filepath} {key.get('ID')} has mismatched format placeholders")
+            errors += 1
+    return errors
 
 def check_config_style(filepath):
     bad_count_file = 0
@@ -174,6 +189,15 @@ def main():
 
     for filename in sqf_list:
         bad_count = bad_count + check_config_style(filename)
+
+    for module in ("core", "ammo"):
+        if args.module and args.module != module:
+            continue
+        table = os.path.join("addons", module, "stringtable.xml")
+        if not os.path.exists(table):
+            table = os.path.join("..", table)
+        bad_count += check_translations(table)
+        sqf_list.append(table)
 
     print("------\nChecked {0} files\nErrors detected: {1}".format(len(sqf_list), bad_count))
     if (bad_count == 0):

@@ -25,9 +25,10 @@
     class NAME: CA_Magazine { \
         scope = 2; \
         scopeArsenal = 2; \
+        ACE_asItem = 1; \
         author = "24th Chorni Voron"; \
         displayName = DNAME; \
-        descriptionShort = "Loose rounds for refilling magazines."; \
+        descriptionShort = QUOTE(Rounds: COUNT<br />Loose rounds for refilling magazines.); \
         picture = PIC; \
         model = "\A3\weapons_F\ammo\mag_univ.p3d"; \
         ammo = AMMO; \

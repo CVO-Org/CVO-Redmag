@@ -1,0 +1,27 @@
+// Engine capacities differ from the class names for several handguns.
+class 30Rnd_9x21_Mag: CA_Magazine { CVO_SINGLE("smg30","9x21_ball"); };
+class 16Rnd_9x21_Mag: 30Rnd_9x21_Mag { CVO_SINGLE("pistol17","9x21_ball"); };
+class 10Rnd_9x21_Mag: 16Rnd_9x21_Mag { CVO_SINGLE("pistol10","9x21_ball"); };
+class 16Rnd_9x21_green_Mag: 16Rnd_9x21_Mag { CVO_MIX("pistol17","9x21_ball","9x21_tracer"); };
+class 16Rnd_9x21_red_Mag: 16Rnd_9x21_Mag { CVO_MIX("pistol17","9x21_ball","9x21_tracer"); CVO_PREFERRED; };
+class 16Rnd_9x21_yellow_Mag: 16Rnd_9x21_Mag { CVO_MIX("pistol17","9x21_ball","9x21_tracer"); };
+class 30Rnd_9x21_Green_Mag: 30Rnd_9x21_Mag { CVO_MIX("smg30","9x21_ball","9x21_tracer"); };
+class 30Rnd_9x21_Mag_SMG_02: 30Rnd_9x21_Mag { CVO_SINGLE("pdw30","9x21_ball"); };
+class 30Rnd_9x21_Mag_SMG_02_Tracer_Green: 30Rnd_9x21_Mag_SMG_02 { CVO_MIX("pdw30","9x21_ball","9x21_tracer"); };
+class 30Rnd_9x21_Mag_SMG_02_Tracer_Red: 30Rnd_9x21_Mag_SMG_02 { CVO_MIX("pdw30","9x21_ball","9x21_tracer"); CVO_PREFERRED; };
+class 30Rnd_9x21_Mag_SMG_02_Tracer_Yellow: 30Rnd_9x21_Mag_SMG_02 { CVO_MIX("pdw30","9x21_ball","9x21_tracer"); };
+class 30Rnd_9x21_Red_Mag: 30Rnd_9x21_Mag { CVO_MIX("smg30","9x21_ball","9x21_tracer"); CVO_PREFERRED; };
+class 30Rnd_9x21_Yellow_Mag: 30Rnd_9x21_Mag { CVO_MIX("smg30","9x21_ball","9x21_tracer"); };
+CVO_PACK(cvo_redmag_pack_9x21_ball_box50,"$STR_cvo_redmag_ammo_pack_9x21_ball_box50","B_9x21_Ball",50,13,"box",cvo_redmag_cartridge,"9x21_ball","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");
+CVO_PACK(cvo_redmag_pack_9x21_tracer_box50,"$STR_cvo_redmag_ammo_pack_9x21_tracer_box50","B_9x21_Ball",50,13,"box",cvo_redmag_cartridge,"9x21_tracer","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");
+CVO_PACK(cvo_redmag_pack_9x21_box50,"$STR_cvo_redmag_ammo_pack_9x21_box50","B_9x21_Ball",50,13,"box",cvo_redmag_caliber,"9x21","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");
+class 11Rnd_45ACP_Mag: CA_Magazine { CVO_SINGLE("acp15","45acp_ball"); };
+class 30Rnd_45ACP_Mag_SMG_01: 30Rnd_9x21_Mag { CVO_SINGLE("acp25","45acp_ball"); };
+class 30Rnd_45ACP_Mag_SMG_01_Tracer_Green: 30Rnd_45ACP_Mag_SMG_01 { CVO_MIX("acp25","45acp_ball","45acp_tracer"); };
+class 30Rnd_45ACP_Mag_SMG_01_Tracer_Red: 30Rnd_45ACP_Mag_SMG_01 { CVO_MIX("acp25","45acp_ball","45acp_tracer"); CVO_PREFERRED; };
+class 30Rnd_45ACP_Mag_SMG_01_Tracer_Yellow: 30Rnd_45ACP_Mag_SMG_01 { CVO_MIX("acp25","45acp_ball","45acp_tracer"); };
+class 6Rnd_45ACP_Cylinder: 11Rnd_45ACP_Mag { cvo_redmag_body = ""; };
+class 9Rnd_45ACP_Mag: 30Rnd_45ACP_Mag_SMG_01 { CVO_SINGLE("acp8","45acp_ball"); };
+CVO_PACK(cvo_redmag_pack_45acp_ball_box50,"$STR_cvo_redmag_ammo_pack_45acp_ball_box50","B_45ACP_Ball",50,24,"box",cvo_redmag_cartridge,"45acp_ball","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");
+CVO_PACK(cvo_redmag_pack_45acp_tracer_box50,"$STR_cvo_redmag_ammo_pack_45acp_tracer_box50","B_45ACP_Ball",50,24,"box",cvo_redmag_cartridge,"45acp_tracer","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");
+CVO_PACK(cvo_redmag_pack_45acp_box50,"$STR_cvo_redmag_ammo_pack_45acp_box50","B_45ACP_Ball",50,24,"box",cvo_redmag_caliber,"45acp","\A3\weapons_f\data\ui\M_16Rnd_9x21_CA.paa");

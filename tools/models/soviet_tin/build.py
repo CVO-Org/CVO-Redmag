@@ -216,7 +216,8 @@ def make_textures(part, parts):
             ("soviet_crate", t.wood), ("soviet_tin_tape", t.tape)]
     for name, spec in t.LABELS.items():
         jobs.append((f"label_{name}", lambda s=spec: t.label(t.raster([sealed], g.LABEL), s)))
-        pack = next(p for p in g.PACKING.values() if str(p["total"]) == spec[-1])
+        # a second look, like the sniper label, belongs to the caliber at the start of its name
+        pack = next((p for p in g.PACKING.values() if p["label"] == name), None) or g.PACKING[name.split("_")[0]]
         kg = round(CRATE_KG + 2 * (g.TIN_KG + pack["total"] * pack["round_g"] / 1000))
         jobs.append((f"crate_{name}", lambda s=spec, n=2 * pack["total"], k=kg: t.crate_label(s, n, k)))
     done = []
@@ -240,11 +241,10 @@ def make_textures(part, parts):
 
 def convert(names):
     import winreg
-    try:
+    tool = os.environ.get("IMAGETOPAA")
+    if not tool:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Bohemia Interactive\ImageToPAA") as k:
             tool = winreg.QueryValueEx(k, "tool")[0]
-    except OSError:
-        tool = os.environ.get("IMAGETOPAA", r"D:\SteamLibrary\steamapps\common\Arma 3 Tools\ImageToPAA\ImageToPAA.exe")
     for f in names:
         out = os.path.join(DATA, f + ".paa")
         if os.path.exists(out):
@@ -347,7 +347,9 @@ def scene(save):
                 ("ajar_", "preview_ajar_", closure.pose(tin, cal, .35, {*tied, *taken}), 3.4),
                 ("shut_", "preview_shut_", closure.pose(tin, cal, 0, tied), 3.8), ("taped_", "preview_taped_", tin, 4.2), ("packet_", "round_packet_", g.single_packet(0, cal), 1.2),
                 ("crate_", "soviet_crate_", box, 1.6),
-                ("crateopen_", "preview_crate_open_", c.pose(box, cal, c.OPEN, ("strap",)), 2.5)):
+                ("crateopen_", "preview_crate_open_", c.pose(box, cal, c.OPEN, ("strap",)), 2.5),
+                ("crateone_", "preview_crate_one_", c.pose(box, cal, c.OPEN, ("strap", "tin_1")), 5.2),
+                ("crateempty_", "preview_crate_empty_", c.pose(box, cal, c.OPEN, ("strap", "tin_1", "tin_2")), 6.1)):
             obs[key + cal] = to_object(name + cal, mesh, m)
             obs[key + cal].location = (px, y, 0)
     obs["sniper"] = to_object("preview_label_sniper", g.sealed_tin(), mats["762x54_sniper"])
@@ -383,6 +385,8 @@ def previews(sc, obs, part, parts):
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.exposure = 1.0             # makes up for GAIN
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    for k in ("filename", "date", "time", "render_time", "frame", "camera", "scene"):
+        setattr(sc.render, "use_stamp_" + k, False)         # else the PNGs hold the path of the .blend on this PC
     sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.62, .70, .80, 1)
@@ -423,9 +427,10 @@ def previews(sc, obs, part, parts):
 
     flat = (0, 0, 0)
     a, b, e, *new = g.PACKING           # 7.62x54R, 5.45, 7.62x39 and the others
-    p, q, s, s6, k = new                # 9x18, 9x19, SP-5, SP-6, 12.7
+    p, q, s, s6, k, *_ = new            # 9x18, 9x19, SP-5, SP-6, 12.7
     shot("crate_closed", (-.55, -1.05, .72), (0, 0, .06), [("crate_" + b, flat, flat)])
     shot("crate_open", (.72, -1.35, 1.10), (-.08, 0, .19), [("crateopen_" + a, flat, flat)])
+    shot("crate_tins_taken", (.25, -2.25, 1.80), (-.06, .06, .14), [("crateone_" + a, (-.45, 0, 0), flat), ("crateempty_" + a, (.40, 0, 0), flat)])
     shot("crates", (0, -2.3, 1.9), (0, .02, .08),
          [("crate_" + n, (.62 * (i % 2 - .5), .5 * (.5 - i // 2), 0), flat) for i, n in enumerate((p, q, s, k))])
     back = (0, 0, math.pi / 2)          # the flap at the back

@@ -27,17 +27,28 @@ Each model exists for `762x54`, `545x39`, `762x39`, `9x18`, `9x19`, `9x39`, `9x3
 12.7x108 lies loose in the tin, in five layers with sheets between them. There `pack_1` to `pack_16`
 each take five cartridges.
 
-`label_762x54_sniper_co.paa` and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R.
+## Other lettering
+
+Every section in the table is in `hiddenSelections` of its class, so its texture can be changed. `label_762x54_sniper_co.paa`
+and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R:
+
+```sqf
+// the effect is global: run it on one machine only
+private _path = "\cvo\cvo_redmag\addons\ammo\data\soviet_tin\";
+_tin setObjectTextureGlobal ["label", _path + "label_762x54_sniper_co.paa"];          // sealed or opened
+_crate setObjectTextureGlobal ["camo_label", _path + "crate_762x54_sniper_co.paa"];
+_crate setObjectTextureGlobal ["tin_label", _path + "label_762x54_sniper_co.paa"];    // the tins inside
+```
 
 ## Taking a packet
 
 `pack_1` is the first to go: top layer first, then along the tin. The memory points `pack_1` to
 `pack_N` are on top of the packets. Each source needs an entry in the object's config. `addon_config.py` writes
-them to `addons/ammo/CfgVehicles.hpp`:
+them to `addons/ammo/CfgVehicles_soviet.hpp`:
 
 ```cpp
 class AnimationSources {
-    class flap { source = "user"; animPeriod = 1; initPhase = 1; };
+    class flap { source = "user"; animPeriod = 2; initPhase = 1; };
     class tape { source = "user"; animPeriod = 0; initPhase = 1; };
     class flap_off: tape { initPhase = 0; };
     class pack_1 { source = "user"; animPeriod = 0; initPhase = 0; };
@@ -75,7 +86,8 @@ _tin animateSource ["tape", 0, true];    // once it is down
 ```
 
 The packets keep their state, so a tin that is half empty stays half empty. Take the tape off before
-opening the flap. `flap_off` = 1 removes the flap, for a lid that was cut out completely. The `shade`
+opening the flap. `flap_off` = 1 removes the flap, for a lid that was cut out completely. Keep
+`flap` at 1 with it, or the closed tin's shadow stays. The `shade`
 selection only serves the shadow and follows `flap` by itself.
 
 The lid is a chain of eight bones, `flap_1` at the hinge to `flap_8` at the tip, all driven by `flap`. Where they
@@ -88,18 +100,20 @@ Needs Blender 5.3 and Arma 3 Tools (`IMAGETOPAA` overrides the path of `ImageToP
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 --python tools/models/soviet_tin/build.py
 python tools/models/check_p3d.py "addons/ammo/data/soviet_tin/*.p3d" --root cvo\cvo_redmag=.
+python tools/models/soviet_tin/addon_config.py
 ```
 
 The build also writes `soviet_tin.blend` and the PNG textures in `png`. Neither is in the repo. The Blender file has a
 collection per caliber with every model in its highest detail level, also in other stages (`preview_...`), and its textures
 inside. It is for looking and measuring: the game's models come from the scripts, changes in Blender don't reach them.
 
-After `--`: `--no-textures` and `--no-previews` skip a step; `--textures=0/4` and `--previews=0/3` do
+After `--`: `--no-textures` (needs the PNG textures of an earlier build) and `--no-previews` skip a step; `--textures=0/4` and `--previews=0/3` do
 only a share, to run several side by side. `--only=tin_taped,tin_stages` renders just these pictures.
 
 **Another caliber:** add it to `PACKING` in `geometry.py`, its lettering to `LABELS` in `textures.py` and its
-name to `addon_config.py`, which writes `addons/ammo/CfgVehicles.hpp`.
+name to `addon_config.py`, which writes `addons/ammo/CfgVehicles_soviet.hpp`.
 The build stops when packets x rounds don't match the count on the label.
+The test mission has its own list of calibers in `.hemtt/missions/tintest.VR/init.sqf`.
 
 ## Where the sizes come from
 

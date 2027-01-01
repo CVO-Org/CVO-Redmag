@@ -1,0 +1,677 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="CVO Redmag">
+    <Package name="Core">
+        <Key ID="STR_cvo_redmag_core_AfterRepack">
+            <English>AFTER REPACK</English>
+            <Ukrainian>ПІСЛЯ ПЕРЕПАКУВАННЯ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_All">
+            <English>All</English>
+            <Ukrainian>Усі</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Ammo">
+            <English>Ammunition</English>
+            <Ukrainian>Боєприпаси</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_AmmoGroup">
+            <English>Ammo</English>
+            <Ukrainian>Набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Apply">
+            <English>Apply</English>
+            <Ukrainian>Застосувати</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Automatic">
+            <English>Automatic</English>
+            <Ukrainian>Автоматично</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Backpack">
+            <English>Backpack</English>
+            <Ukrainian>Рюкзак</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Basic">
+            <English>Basic</English>
+            <Ukrainian>Базовий</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_BoxClip">
+            <English>Boxes %1    Clips %2</English>
+            <Ukrainian>Коробки %1    Обойми %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Boxes">
+            <English>Boxes  %1</English>
+            <Ukrainian>Коробки  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanCapacity">
+            <English>Maximum capacity (0 = automatic)</English>
+            <Ukrainian>Місткість (0 = автоматично)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanChange">
+            <English>Container     %1 → %2</English>
+            <Ukrainian>Контейнер     %1 → %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanChanged">
+            <English>Can unavailable or contents changed</English>
+            <Ukrainian>Ящик недоступний або його вміст змінився</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanCount">
+            <English>%1 / %2 rds</English>
+            <Ukrainian>%1 / %2 наб.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanGroup">
+            <English>Ammo Cans</English>
+            <Ukrainian>Ящики з набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanInfinite">
+            <English>Container     ∞</English>
+            <Ukrainian>Контейнер     ∞</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanLabel">
+            <English>Ammo can</English>
+            <Ukrainian>Ящик набоїв</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanOnly">
+            <English>Ammo can only</English>
+            <Ukrainian>Лише з ящика</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanStart">
+            <English>Starting rounds (-1 = full)</English>
+            <Ukrainian>Початкова кількість (-1 = повний)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CanType">
+            <English>Ammunition type</English>
+            <Ukrainian>Тип набоїв</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Cancelled">
+            <English>Inventory changed. Ammunition action cancelled.</English>
+            <Ukrainian>Інвентар змінився. Дію з набоями скасовано.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Capacity">
+            <English>Capacity (0 = auto)</English>
+            <Ukrainian>Місткість (0 = авто)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Choose">
+            <English>Choose an item to preview the operation.</English>
+            <Ukrainian>Виберіть предмет для перегляду операції.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Clear">
+            <English>Clear</English>
+            <Ukrainian>Скинути</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Clip">
+            <English>(Clip)</English>
+            <Ukrainian>(Обойма)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_ClipTime">
+            <English>Stripper clip time multiplier</English>
+            <Ukrainian>Множник часу для обойми</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Close">
+            <English>Close</English>
+            <Ukrainian>Закрити</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Combine">
+            <English>Combine packs</English>
+            <Ukrainian>Об’єднати пачки</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CombineCount">
+            <English>%1 (%2 packs)</English>
+            <Ukrainian>%1 (пачок %2)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_CombineNote">
+            <English>Select at least two compatible partial packs. Combined rounds go into boxes.</English>
+            <Ukrainian>Виберіть щонайменше дві сумісні неповні пачки. Набої буде складено в коробки.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Complex">
+            <English>Complex</English>
+            <Ukrainian>Складний</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Configure">
+            <English>Configure ammo can</English>
+            <Ukrainian>Налаштувати ящик набоїв</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_DefaultOrder">
+            <English>Arma default (%1)</English>
+            <Ukrainian>Типово в Arma (%1)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_DeleteEmpty">
+            <English>Delete</English>
+            <Ukrainian>Видалити</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Deposit">
+            <English>Deposit Rounds</English>
+            <Ukrainian>Покласти набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Drop">
+            <English>Excess boxes will drop on the ground.</English>
+            <Ukrainian>Зайві коробки впадуть на землю.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_DropEmpty">
+            <English>Drop</English>
+            <Ukrainian>Викинути</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_DropGround">
+            <English>Drop on ground</English>
+            <Ukrainian>Кинути на землю</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Dynamic">
+            <English>Dynamic container weight</English>
+            <Ukrainian>Динамічна вага контейнера</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Empties">
+            <English>Empties  %1</English>
+            <Ukrainian>Порожні  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_EmptyGroup">
+            <English>Empty magazines</English>
+            <Ukrainian>Порожні магазини</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_EmptyLoad">
+            <English>LOAD FOR EMPTIES</English>
+            <Ukrainian>СПОРЯДЖЕННЯ ПОРОЖНІХ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_EnableCans">
+            <English>Enable ammo cans</English>
+            <Ukrainian>Увімкнути ящики з набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Errors">
+            <English>Errors only</English>
+            <Ukrainian>Лише помилки</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Estimate">
+            <English>EST. TIME   %1 s</English>
+            <Ukrainian>ЧАС   %1 с</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Expired">
+            <English>Reservation expired</English>
+            <Ukrainian>Термін резервування минув</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Full">
+            <English>Full  %1</English>
+            <Ukrainian>Повні  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_FullInventory">
+            <English>When inventory is full</English>
+            <Ukrainian>Коли інвентар заповнений</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_FullTip">
+            <English>Drop the Empty in vehicle cargo or on the ground, or discard it.</English>
+            <Ukrainian>Покласти магазин у транспорт або на землю чи видалити його.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Generic">
+            <English>This pack is too generic for the mission's ammo mode.</English>
+            <Ukrainian>Ця пачка не відповідає режиму обліку набоїв у місії.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Half">
+            <English>Half</English>
+            <Ukrainian>Половина</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Handling">
+            <English>Ammunition handling</English>
+            <Ukrainian>Робота з набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Hint">
+            <English>Show retention hint</English>
+            <Ukrainian>Показувати сповіщення</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_HintTip">
+            <English>Show a hint when an empty magazine is retained.</English>
+            <Ukrainian>Сповіщати про збереження порожнього магазина.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Holster">
+            <English>Holster weapon while loading</English>
+            <Ukrainian>Ховати зброю під час спорядження</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Important">
+            <English>Important only</English>
+            <Ukrainian>Лише важливі</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Inactive">
+            <English>Inactive ammunition type in this mode.</English>
+            <Ukrainian>Цей тип набоїв недоступний у цьому режимі.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InactiveLabel">
+            <English>(inactive)</English>
+            <Ukrainian>(неактивні)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Infinite">
+            <English>Infinite ammunition</English>
+            <Ukrainian>Нескінченні набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InfiniteShort">
+            <English>Infinite</English>
+            <Ukrainian>Нескінченні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InvChanged">
+            <English>Inventory changed. Select the items again.</English>
+            <Ukrainian>Інвентар змінився. Виберіть предмети знову.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InvalidSettings">
+            <English>Invalid can settings</English>
+            <Ukrainian>Некоректні налаштування ящика</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Inventory">
+            <English>Inventory only</English>
+            <Ukrainian>Лише з інвентарю</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InventoryGroup">
+            <English>Inventory</English>
+            <Ukrainian>Інвентар</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_InventoryUse">
+            <English>Inventory / %1: %2</English>
+            <Ukrainian>Інвентар / %1: %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Join">
+            <English>Join belts</English>
+            <Ukrainian>Об’єднати стрічки</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_JoinCount">
+            <English>%1 + %2 rounds</English>
+            <Ukrainian>%1 + %2 наб.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_KeepCan">
+            <English>Keep in can</English>
+            <Ukrainian>Залишити в ящику</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_KeepEmpty">
+            <English>Keep empty magazines</English>
+            <Ukrainian>Зберігати порожні магазини</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_KeepTip">
+            <English>Retain mapped magazine bodies on reload and manual unload.</English>
+            <Ukrainian>Зберігати сумісні магазини після перезаряджання та ручного розряджання.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Kept">
+            <English>Kept %1</English>
+            <Ukrainian>Збережено %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Leave">
+            <English>Leave unchanged</English>
+            <Ukrainian>Залишити як є</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Left">
+            <English>Left  %1</English>
+            <Ukrainian>Залишок  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_LeftOver">
+            <English>Left over  %1</English>
+            <Ukrainian>Залишок  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Legend">
+            <English>[U] Uniform  [V] Vest  [B] Pack</English>
+            <Ukrainian>[U] Форма  [V] Жилет  [B] Рюкзак</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Link">
+            <English>Link belt</English>
+            <Ukrainian>З’єднати набої в стрічку</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_LinkInterrupted">
+            <English>Belt linking interrupted</English>
+            <Ukrainian>Збирання стрічки перервано</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_LoadBox">
+            <English>Load box</English>
+            <Ukrainian>Спорядити короб</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Locked">
+            <English>Another deposit is in progress.</English>
+            <Ukrainian>Інший гравець поповнює запас.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Loose">
+            <English>LOOSE ROUNDS</English>
+            <Ukrainian>ОКРЕМІ НАБОЇ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Lowered">
+            <English>Restore lowered</English>
+            <Ukrainian>Опустити зброю</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_M19">
+            <English>M19A1 Ammo Can</English>
+            <Ukrainian>Ящик набоїв M19A1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_M2">
+            <English>M2A1 Ammo Can</English>
+            <Ukrainian>Ящик набоїв M2A1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Magazines">
+            <English>MAGAZINES</English>
+            <Ukrainian>МАГАЗИНИ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Manage">
+            <English>MANAGE PACKS</English>
+            <Ukrainian>КЕРУВАННЯ ПАЧКАМИ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Margin">
+            <English>Reservation margin (seconds)</English>
+            <Ukrainian>Запас часу резервування (с)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Max">
+            <English>Max</English>
+            <Ukrainian>Максимум</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Mode">
+            <English>Complexity mode</English>
+            <Ukrainian>Рівень деталізації</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_ModeLabel">
+            <English>%1 mode</English>
+            <Ukrainian>%1 режим</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_ModeTip">
+            <English>Complex tracks each cartridge type. Basic groups rounds by caliber. Simple groups them by category, such as pistol or rifle.</English>
+            <Ukrainian>Складний режим враховує тип кожного набою. Базовий об’єднує набої за калібром. Простий об’єднує їх за категорією, наприклад пістолетні або гвинтівкові.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Moved">
+            <English>Moved  %1</English>
+            <Ukrainian>Перенесено  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_NewBox">
+            <English>New box  %1</English>
+            <Ukrainian>Нова коробка  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_NewPacks">
+            <English>New packs  %1</English>
+            <Ukrainian>Нові пачки  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_NoCan">
+            <English>No compatible ammo can</English>
+            <Ukrainian>Немає ящика з сумісними набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_NoSpace">
+            <English>No compatible ammunition or insufficient space</English>
+            <Ukrainian>Немає сумісних набоїв або бракує місця</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Notify">
+            <English>Transfer notifications</English>
+            <Ukrainian>Сповіщення про переміщення</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_OneBox">
+            <English>1 Box</English>
+            <Ukrainian>1 коробка</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Original">
+            <English>Original  %1</English>
+            <Ukrainian>Було  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Overflow">
+            <English>Withdrawal overflow</English>
+            <Ukrainian>Надлишок під час вилучення</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_PackCount">
+            <English>Packs  %1</English>
+            <Ukrainian>Пачки  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_PackTime">
+            <English>Seconds per pack</English>
+            <Ukrainian>Секунд на пачку</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Packs">
+            <English>AMMUNITION PACKS</English>
+            <Ukrainian>ПАЧКИ НАБОЇВ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Passengers">
+            <English>Allow passengers to handle ammunition</English>
+            <Ukrainian>Дозволити пасажирам працювати з набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_PerRound">
+            <English>Seconds per round</English>
+            <Ukrainian>Секунд на набій</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Placement">
+            <English>Ammunition placement priority</English>
+            <Ukrainian>Пріоритет розміщення набоїв</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_PlayerCount">
+            <English>Player     %1 → %2</English>
+            <Ukrainian>Гравець     %1 → %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_PlayerInventory">
+            <English>PLAYER INVENTORY</English>
+            <Ukrainian>ІНВЕНТАР ГРАВЦЯ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Preview">
+            <English>Select compatible items to preview the result.</English>
+            <Ukrainian>Виберіть сумісні предмети для перегляду результату.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Quantity">
+            <English>Quantity</English>
+            <Ukrainian>Кількість</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Radius">
+            <English>Secondary search radius (m)</English>
+            <Ukrainian>Радіус пошуку другого ящика (м)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Range">
+            <English>Interaction distance (m)</English>
+            <Ukrainian>Відстань взаємодії (м)</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Reconfigured">
+            <English>Ammo can reconfigured</English>
+            <Ukrainian>Налаштування ящика змінено</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Recovered">
+            <English>Recovered  %1</English>
+            <Ukrainian>Вилучено  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Refill">
+            <English>Refill magazine</English>
+            <Ukrainian>Спорядити магазин</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_RefillInterrupted">
+            <English>Refill interrupted</English>
+            <Ukrainian>Спорядження перервано</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_RefillNote">
+            <English>Fullest first. Partial magazines keep their load.</English>
+            <Ukrainian>Спочатку найповніші. Тип набоїв у частково заряджених магазинах зберігається.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_RepackNote">
+            <English>Fullest first. Select compatible partials. Mixed loads must preserve tracer counts.</English>
+            <Ukrainian>Спочатку найповніші. Виберіть сумісні неповні магазини. Кількість трасувальних набоїв має зберігатися.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Required">
+            <English>Required  %1</English>
+            <Ukrainian>Потрібно  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Restore">
+            <English>Restore previous state</English>
+            <Ukrainian>Відновити попередній стан</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_ReturnPacks">
+            <English>Return Packs</English>
+            <Ukrainian>Повернути пачки</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Returned">
+            <English>Rounds returned: %1</English>
+            <Ukrainian>Повернуто набоїв: %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_RoundLabel">
+            <English>Rounds</English>
+            <Ukrainian>Набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Rounds">
+            <English>Rounds  %1</English>
+            <Ukrainian>Набої  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_SelectAll">
+            <English>Select all</English>
+            <Ukrainian>Вибрати все</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Selected">
+            <English>Selected  %1</English>
+            <Ukrainian>Вибрано  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Selection">
+            <English>%1    /    %2 selected</English>
+            <Ukrainian>%1    /    Вибрано %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Separate">
+            <English>ROUNDS TO SEPARATE</English>
+            <Ukrainian>ВІДОКРЕМИТИ НАБОЇВ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Shortage">
+            <English>Insufficient compatible rounds. Only the previewed rounds will be loaded.</English>
+            <Ukrainian>Бракує сумісних набоїв. Буде заряджено лише вказану кількість.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Simple">
+            <English>Simple</English>
+            <Ukrainian>Простий</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Source">
+            <English>Default refill source</English>
+            <Ukrainian>Типове джерело набоїв</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Sources">
+            <English>AMMUNITION SOURCES</English>
+            <Ukrainian>ДЖЕРЕЛА НАБОЇВ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Space">
+            <English>Limited by inventory space.</English>
+            <Ukrainian>Обмежено місцем в інвентарі.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Split">
+            <English>Split pack</English>
+            <Ukrainian>Розділити пачку</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_SplitNote">
+            <English>The selected pack keeps the remaining rounds.</English>
+            <Ukrainian>Решта набоїв залишиться у вибраній пачці.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Start">
+            <English>Start</English>
+            <Ukrainian>Почати</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Starting">
+            <English>Starting rounds</English>
+            <Ukrainian>Початкова кількість</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Supply">
+            <English>AMMUNITION     HAVE / NEED / USE</English>
+            <Ukrainian>НАБОЇ     Є / ТРЕБА / ВИТРАТА</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabCan">
+            <English>Ammo can</English>
+            <Ukrainian>Ящик</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabCombine">
+            <English>Combine</English>
+            <Ukrainian>Об’єднати</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabPacks">
+            <English>Packs</English>
+            <Ukrainian>Пачки</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabRefill">
+            <English>Refill</English>
+            <Ukrainian>Спорядити</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabRepack">
+            <English>Repack</English>
+            <Ukrainian>Перепакувати</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabSplit">
+            <English>Split</English>
+            <Ukrainian>Розділити</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TabUnload">
+            <English>Unload</English>
+            <Ukrainian>Розрядити</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TakePack">
+            <English>Take Pack</English>
+            <Ukrainian>Взяти пачку</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Target">
+            <English>TARGET PER MAGAZINE</English>
+            <Ukrainian>НАБОЇВ У МАГАЗИНІ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Timeout">
+            <English>Can request timed out</English>
+            <Ukrainian>Час очікування відповіді минув</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TracerEnd">
+            <English>last %1 tracers</English>
+            <Ukrainian>останні %1 трасувальні</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TracerInterval">
+            <English>1 in %1 tracer</English>
+            <Ukrainian>кожен %1-й трасувальний</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Transfer">
+            <English>TRANSFER</English>
+            <Ukrainian>ПЕРЕМІЩЕННЯ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TransferCancelled">
+            <English>Transfer cancelled</English>
+            <Ukrainian>Переміщення скасовано</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_TransferMax">
+            <English>Maximum transfer: %1 rounds     Reserved: %2</English>
+            <Ukrainian>Максимум: %1 наб.     Зарезервовано: %2</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Unavailable">
+            <English>Pack unavailable</English>
+            <Ukrainian>Пачка недоступна</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Unfilled">
+            <English>Unfilled  %1</English>
+            <Ukrainian>Бракує  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Uniform">
+            <English>Uniform</English>
+            <Ukrainian>Форма</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Unlink">
+            <English>Unlink belt</English>
+            <Ukrainian>Розібрати стрічку</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Unload">
+            <English>Unload magazine</English>
+            <Ukrainian>Розрядити магазин</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_UnloadBox">
+            <English>Unload box</English>
+            <Ukrainian>Розрядити короб</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_UnloadNote">
+            <English>Existing boxes fill first. Magazines below the target stay unchanged.</English>
+            <Ukrainian>Спочатку заповнюються наявні коробки. Магазини з меншою кількістю набоїв не змінюються.</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_UnloadPacks">
+            <English>UNLOAD INTO PACKS</English>
+            <Ukrainian>РОЗРЯДИТИ В ПАЧКИ</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_UnloadTime">
+            <English>Unload time multiplier</English>
+            <Ukrainian>Множник часу розряджання</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Vest">
+            <English>Vest</English>
+            <Ukrainian>Жилет</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Walking">
+            <English>Allow slow walking</English>
+            <Ukrainian>Дозволити повільну ходьбу</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Weapon">
+            <English>Weapon after ammunition handling</English>
+            <Ukrainian>Положення зброї після роботи з набоями</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Weight">
+            <English>%1    /    %2 kg</English>
+            <Ukrainian>%1    /    %2 кг</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_WillLoad">
+            <English>Will load  %1</English>
+            <Ukrainian>Зарядимо  %1</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Withdraw">
+            <English>Withdraw Rounds</English>
+            <Ukrainian>Взяти набої</Ukrainian>
+        </Key>
+        <Key ID="STR_cvo_redmag_core_Withdrawn">
+            <English>Rounds withdrawn: %1</English>
+            <Ukrainian>Взято набоїв: %1</Ukrainian>
+        </Key>
+    </Package>
+</Project>
