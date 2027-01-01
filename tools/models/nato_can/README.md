@@ -21,6 +21,15 @@ Change the scripts and run them again, don't edit the output.
 | `12ga` 00 buck | M2A1 | 32 cartons of 5 | 160 | 2 | 320 |
 | `65x39` 6.5x39 | M2A1 | 24 cartons of 30 | 720 | 2 | 1440 |
 
+## Other lettering
+
+Every section in the table is in `hiddenSelections` of its class, so another label is only a texture:
+
+```sqf
+// the effect is global: run it on one machine only
+_can setObjectTextureGlobal ["label", "path\to\label_co.paa"];
+```
+
 ## Using a can
 
 `pack_1` is the first to go, from the top and then along the can. Unlike the Soviet tin the can closes again, so
