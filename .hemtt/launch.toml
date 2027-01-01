@@ -23,3 +23,10 @@ workshop = [
     "3499977893", #Advanced developers tools
     "1779063631", #Zeus Enhanced
 ]
+
+# Look at the Soviet ammo tins: hemtt launch default tintest
+# Animations only work in binarized models, and file patching would load the unbinarized ones.
+[tintest]
+mission = "tintest.VR"
+binarize = true
+file_patching = false

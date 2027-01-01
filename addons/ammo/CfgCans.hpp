@@ -80,4 +80,5 @@ class CfgVehicles {
         cvo_redmag_size = 1;
         cvo_redmag_tare = 2.5;
     };
+#include "CfgVehicles_soviet.hpp"
 };
