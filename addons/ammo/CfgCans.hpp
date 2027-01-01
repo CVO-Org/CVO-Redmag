@@ -81,4 +81,5 @@ class CfgVehicles {
         cvo_redmag_tare = 2.5;
     };
 #include "CfgVehicles_soviet.hpp"
+#include "CfgVehicles_nato.hpp"
 };
