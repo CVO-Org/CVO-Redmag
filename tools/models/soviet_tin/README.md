@@ -27,7 +27,18 @@ Each model exists for `762x54`, `545x39`, `762x39`, `9x18`, `9x19`, `9x39`, `9x3
 12.7x108 lies loose in the tin, in five layers with sheets between them. There `pack_1` to `pack_16`
 each take five cartridges.
 
-`label_762x54_sniper_co.paa` and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R.
+## Other lettering
+
+Every section in the table is in `hiddenSelections` of its class, so its texture can be changed. `label_762x54_sniper_co.paa`
+and `crate_762x54_sniper_co.paa` are a second look for 7.62x54R:
+
+```sqf
+// the effect is global: run it on one machine only
+private _path = "\cvo\cvo_redmag\addons\ammo\data\soviet_tin\";
+_tin setObjectTextureGlobal ["label", _path + "label_762x54_sniper_co.paa"];          // sealed or opened
+_crate setObjectTextureGlobal ["camo_label", _path + "crate_762x54_sniper_co.paa"];
+_crate setObjectTextureGlobal ["tin_label", _path + "label_762x54_sniper_co.paa"];    // the tins inside
+```
 
 ## Taking a packet
 

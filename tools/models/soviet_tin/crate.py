@@ -35,6 +35,8 @@ class Builder:
         self.mesh, self.rnd = Mesh(), random.Random(5)
 
     def face(self, pts, uv, mat, sel):
+        if mat == WOOD:                 # only the lettering changes with the label
+            sel = tuple("camo" if s == "camo_label" else s for s in sel)
         self.mesh.add([[c * MM for c in p] for p in pts], uv, mat, "crate", sel=sel)
 
     def extrude(self, profile, axis, a0, a1, grain, sel, special=None, steel=False, mat=WOOD):
